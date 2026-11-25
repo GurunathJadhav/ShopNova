@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T194300Z-T-9zyj-payment-ticket-done-E-9zyj-done
+built_from: 20261125T195738Z-T-f60a-checkout-ticket-done-E-xvfe-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-f60a-checkout, T-fegr-auth
-- counts: backlog: 9, done: 8, cancelled: 0
+- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-fegr-auth, T-kyt6-order-history, T-rjh2-e2e-verify
+- counts: backlog: 8, done: 9, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T194300Z ticket-done E-9zyj-done — Closed T-9zyj-payment cleanly (actual: 6m, tokens: ~14k)
-- 20261125T193034Z diff-checked E-s6h3-diff-checked — Diff check -> pass (changed: 28, off-manifest: 0)
-- 20261125T192936Z step-verified E-sn1f-step-verified — Verify AC-all -> pass (V-5fm5-ac-all)
-- 20261125T192936Z step-failed E-ryv8-step-failed — Diff check -> fail (changed: 25, off-manifest: 1)
-- 20261125T192627Z ticket-started E-wjer-ticket-started — Started T-dhn1-design-system at baseline afcd274093f2d317d9c5d3b63bb8f4aa7819562e
+- 20261125T195738Z ticket-done E-xvfe-done — Closed T-f60a-checkout cleanly (actual: 8m, tokens: ~16k)
+- 20261125T195738Z diff-checked E-8g1p-diff-checked — Diff check -> pass (changed: 14, off-manifest: 0)
+- 20261125T195737Z step-verified E-8572-step-verified — Verify AC-all -> pass (V-33ed-ac-all)
+- 20261125T195202Z ticket-started E-esdw-ticket-started — Started T-f60a-checkout at baseline 76ee41e5480847a1dc67a8fd7e93ef84bece3c04
+- 20261125T195202Z manifest-approved E-rg2c-manifest-approved — Manifest M-3qb7-f60a-plan for T-f60a-checkout (approved)
 
 ## Open Blockers
 - none
