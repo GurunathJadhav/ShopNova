@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, RefreshCw, ShoppingBag, Sun } from 'lucide-react';
+import { CartDrawer } from './components/CartDrawer';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { MOCK_PRODUCTS } from './data/mockProducts';
+import {
+  computeCartTotals,
+  fetchServerCart,
+  isAuthenticated,
+  loadGuestCart,
+  loadGuestPromo,
+  saveGuestCart,
+  saveGuestPromo,
+  syncServerCart,
+  validatePromoCode,
+} from './services/cartStorage';
 import type { CartItem, Product } from './types/product';
 
 interface HealthResponse {
@@ -36,14 +48,11 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [pdpLoading, setPdpLoading] = useState<boolean>(false);
   const [pdpError, setPdpError] = useState<string | null>(null);
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const raw = window.localStorage.getItem('atelier_cart');
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cart, setCart] = useState<CartItem[]>(loadGuestCart);
+  const [promoCode, setPromoCode] = useState<string | null>(loadGuestPromo);
+  const [cartOpen, setCartOpen] = useState<boolean>(false);
+  const [cartSyncing, setCartSyncing] = useState<boolean>(false);
+  const [cartSyncError, setCartSyncError] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -51,8 +60,41 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    window.localStorage.setItem('atelier_cart', JSON.stringify(cart));
+    saveGuestCart(cart);
   }, [cart]);
+
+  useEffect(() => {
+    saveGuestPromo(promoCode);
+  }, [promoCode]);
+
+  useEffect(() => {
+    if (!isAuthenticated()) return;
+    let cancelled = false;
+    setCartSyncing(true);
+    fetchServerCart()
+      .then((serverCart) => {
+        if (!cancelled && serverCart) {
+          if (Array.isArray(serverCart.items) && serverCart.items.length > 0) {
+            setCart(serverCart.items);
+          }
+          if (serverCart.promoCode !== undefined) {
+            setPromoCode(serverCart.promoCode);
+          }
+          setCartSyncError(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCartSyncError('Unable to sync cart with server. Using saved local bag.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCartSyncing(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => setSelectedSlug(getSlugFromHash());
@@ -150,16 +192,62 @@ export default function App() {
     setSelectedSlug(null);
   };
 
+  const syncIfLoggedIn = (nextItems: CartItem[], nextPromo: string | null) => {
+    if (!isAuthenticated()) return;
+    setCartSyncing(true);
+    syncServerCart({ items: nextItems, promoCode: nextPromo })
+      .then(() => setCartSyncError(null))
+      .catch(() => setCartSyncError('Changes saved locally; server sync will retry.'))
+      .finally(() => setCartSyncing(false));
+  };
+
   const handleAddToCart = (item: CartItem) => {
     setCart((prev) => {
       const existing = prev.find((i) => i.variantId === item.variantId);
-      if (existing) {
-        return prev.map((i) =>
-          i.variantId === item.variantId ? { ...i, quantity: i.quantity + item.quantity } : i
-        );
-      }
-      return [...prev, item];
+      const next = existing
+        ? prev.map((i) =>
+            i.variantId === item.variantId ? { ...i, quantity: i.quantity + item.quantity } : i
+          )
+        : [...prev, item];
+      syncIfLoggedIn(next, promoCode);
+      return next;
     });
+    setCartOpen(true);
+  };
+
+  const handleUpdateQuantity = (variantId: string, quantity: number) => {
+    setCart((prev) => {
+      const next =
+        quantity <= 0
+          ? prev.filter((item) => item.variantId !== variantId)
+          : prev.map((item) => (item.variantId === variantId ? { ...item, quantity } : item));
+      syncIfLoggedIn(next, promoCode);
+      return next;
+    });
+  };
+
+  const handleRemoveItem = (variantId: string) => {
+    setCart((prev) => {
+      const next = prev.filter((item) => item.variantId !== variantId);
+      syncIfLoggedIn(next, promoCode);
+      return next;
+    });
+  };
+
+  const handleApplyPromo = (rawCode: string): { ok: boolean; error?: string } => {
+    const { subtotal } = computeCartTotals(cart, null);
+    const result = validatePromoCode(rawCode, subtotal);
+    if (!result.ok) {
+      return { ok: false, error: result.error };
+    }
+    setPromoCode(result.promo.code);
+    syncIfLoggedIn(cart, result.promo.code);
+    return { ok: true };
+  };
+
+  const handleRemovePromo = () => {
+    setPromoCode(null);
+    syncIfLoggedIn(cart, null);
   };
 
   const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -198,10 +286,15 @@ export default function App() {
             <a href="#about">About</a>
           </nav>
           <div className="header-actions">
-            <span className="cart-pill" aria-label={`Shopping cart: ${totalCartItems} items`}>
+            <button
+              type="button"
+              className="cart-pill"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Shopping cart: ${totalCartItems} items`}
+            >
               <ShoppingBag size={16} />
               <span>{totalCartItems}</span>
-            </span>
+            </button>
             <button
               type="button"
               className="icon-btn"
@@ -316,6 +409,20 @@ export default function App() {
           <span>© 2026 ATELIER — TEST-ADM-APP</span>
         </div>
       </footer>
+
+      <CartDrawer
+        isOpen={cartOpen}
+        items={cart}
+        promoCode={promoCode}
+        syncing={cartSyncing}
+        syncError={cartSyncError}
+        onClose={() => setCartOpen(false)}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onApplyPromo={handleApplyPromo}
+        onRemovePromo={handleRemovePromo}
+        onContinueShopping={backToCatalog}
+      />
     </div>
   );
 }

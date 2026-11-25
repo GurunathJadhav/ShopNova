@@ -41,3 +41,14 @@ export interface CartItem {
   quantity: number;
   imageUrl: string;
 }
+
+export interface AppliedPromo {
+  code: string;
+  description: string;
+  discountAmount: number;
+}
+
+export interface CartSyncPayload {
+  items: CartItem[];
+  promoCode: string | null;
+}

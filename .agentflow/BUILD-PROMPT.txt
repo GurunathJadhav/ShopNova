@@ -6,8 +6,8 @@ CONTEXT HYGIENE (do NOT pollute context):
 - Do NOT read historical questions/, events/, or unrelated docs.
 
 TARGET TICKETS FOR THIS CLEAN SESSION (max 2 before context rotation):
-  - T-219m-cart: Shopping cart: drawer, quantity controls, promo code, persistent state (.agentflow/tickets/T-219m-cart.md)
   - T-36pq-homepage: Storefront homepage: hero banner, featured collections, category navigation (.agentflow/tickets/T-36pq-homepage.md)
+  - T-aywj-db-schema-seed: Database schema: JPA entities, repositories, seed data for fashion products (.agentflow/tickets/T-aywj-db-schema-seed.md)
 
 REPEAT THIS LOOP FOR EACH TICKET ABOVE:
 1. /af-edit-plan + /af-start-ticket -> create/verify manifest (SA1 applies in rapid/balanced for src/+tests), snapshot git baseline, create branch ticket/<id> if using branches.
