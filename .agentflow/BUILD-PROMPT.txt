@@ -6,8 +6,8 @@ CONTEXT HYGIENE (do NOT pollute context):
 - Do NOT read historical questions/, events/, or unrelated docs.
 
 TARGET TICKETS FOR THIS CLEAN SESSION (max 2 before context rotation):
-  - T-079s-scaffolding: Project scaffolding: monorepo, React Vite frontend, Spring Boot backend, MySQL config (.agentflow/tickets/T-079s-scaffolding.md)
   - T-1f2w-pdp: Product detail page: gallery, variants, stock, reviews preview, add-to-cart (.agentflow/tickets/T-1f2w-pdp.md)
+  - T-219m-cart: Shopping cart: drawer, quantity controls, promo code, persistent state (.agentflow/tickets/T-219m-cart.md)
 
 REPEAT THIS LOOP FOR EACH TICKET ABOVE:
 1. /af-edit-plan + /af-start-ticket -> create/verify manifest (SA1 applies in rapid/balanced for src/+tests), snapshot git baseline, create branch ticket/<id> if using branches.

@@ -1,5 +1,18 @@
 # Agentflow
 .agentflow/private/
 .agentflow/evidence/*.log
+.agentflow/scratch/
 .agentflow/scripts/__pycache__/
 *.pyc
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Backend
+backend/target/
