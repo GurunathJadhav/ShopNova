@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Moon, ShoppingBag, Sun } from 'lucide-react';
+import { Moon, ShoppingBag, Sun, User as UserIcon } from 'lucide-react';
+import { AuthFormPage, ProfilePage } from './components/AuthPages';
 import { CartDrawer } from './components/CartDrawer';
 import { MultiStepCheckout } from './components/MultiStepCheckout';
 import { OrderConfirmationPage } from './components/OrderConfirmationPage';
@@ -7,6 +8,7 @@ import { ProductDetailPage } from './components/ProductDetailPage';
 import { StorefrontHomepage, type HealthResponse } from './components/StorefrontHomepage';
 import { type OrderConfirmationData } from './components/StripePaymentForm';
 import { MOCK_PRODUCTS } from './data/mockProducts';
+import { fetchCurrentUser } from './services/authService';
 import {
   computeCartTotals,
   fetchServerCart,
@@ -19,6 +21,7 @@ import {
   validatePromoCode,
 } from './services/cartStorage';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
+import type { AuthUser } from './types/auth';
 import type { CartItem, Product } from './types/product';
 
 function getSlugFromHash(): string | null {
@@ -36,6 +39,14 @@ function getOrderNumberFromHash(): string | null {
   if (typeof window === 'undefined') return null;
   const match = window.location.hash.match(/^#\/order-confirmation\/([^/]+)$/);
   return match ? decodeURIComponent(match[1]) : null;
+}
+
+function getAuthRouteFromHash(): 'login' | 'signup' | 'profile' | null {
+  if (typeof window === 'undefined') return null;
+  if (window.location.hash === '#/login') return 'login';
+  if (window.location.hash === '#/signup') return 'signup';
+  if (window.location.hash === '#/profile') return 'profile';
+  return null;
 }
 
 function AppContent() {
@@ -61,6 +72,10 @@ function AppContent() {
   const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [cartSyncing, setCartSyncing] = useState<boolean>(false);
   const [cartSyncError, setCartSyncError] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authRoute, setAuthRoute] = useState<'login' | 'signup' | 'profile' | null>(
+    getAuthRouteFromHash
+  );
 
   useEffect(() => {
     saveGuestCart(cart);
@@ -100,10 +115,25 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    fetchCurrentUser()
+      .then((user) => {
+        if (!cancelled) setCurrentUser(user);
+      })
+      .catch(() => {
+        if (!cancelled) setCurrentUser(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     const onHashChange = () => {
       setSelectedSlug(getSlugFromHash());
       setIsCheckout(getCheckoutFromHash());
       setConfirmationOrderNumber(getOrderNumberFromHash());
+      setAuthRoute(getAuthRouteFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -245,6 +275,25 @@ function AppContent() {
     setSelectedSlug(null);
     setIsCheckout(false);
     setConfirmationOrderNumber(null);
+    setAuthRoute(null);
+  };
+
+  const navigateAuth = (route: 'login' | 'signup' | 'profile') => {
+    window.location.hash = `#/${route}`;
+    setSelectedSlug(null);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
+    setAuthRoute(route);
+  };
+
+  const handleAuthSuccess = (user: AuthUser) => {
+    setCurrentUser(user);
+    backToCatalog();
+  };
+
+  const handleLoggedOut = () => {
+    setCurrentUser(null);
+    backToCatalog();
   };
 
   const syncIfLoggedIn = (nextItems: CartItem[], nextPromo: string | null) => {
@@ -337,6 +386,34 @@ function AppContent() {
             <a href="#about">About</a>
           </nav>
           <div className="header-actions">
+            {currentUser ? (
+              <button
+                type="button"
+                className="header-user-btn"
+                data-testid="header-user-name"
+                onClick={() => navigateAuth('profile')}
+              >
+                <UserIcon size={15} />
+                <span>{currentUser.fullName}</span>
+              </button>
+            ) : (
+              <div className="header-auth-links">
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => navigateAuth('login')}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary header-signup-btn"
+                  onClick={() => navigateAuth('signup')}
+                >
+                  Sign Up
+                </button>
+              </div>
+            )}
             <button
               type="button"
               className="cart-pill"
@@ -359,7 +436,22 @@ function AppContent() {
       </header>
 
       <main className="main-content">
-        {confirmationOrderNumber ? (
+        {authRoute === 'login' || authRoute === 'signup' ? (
+          <AuthFormPage
+            mode={authRoute}
+            onSuccess={handleAuthSuccess}
+            onSwitchMode={(nextMode) => navigateAuth(nextMode)}
+            onBackToShop={backToCatalog}
+          />
+        ) : authRoute === 'profile' ? (
+          <ProfilePage
+            user={currentUser}
+            onUserUpdated={setCurrentUser}
+            onLoggedOut={handleLoggedOut}
+            onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
+            onBackToShop={backToCatalog}
+          />
+        ) : confirmationOrderNumber ? (
           <OrderConfirmationPage
             order={confirmedOrder}
             loading={confirmationLoading}
