@@ -3,6 +3,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 
+function mockFetchForApp(healthResponse: object | Error) {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = typeof input === 'string' ? input : (input as Request).url ?? input.toString();
+    if (url.includes('/api/auth/me')) {
+      return { ok: false, status: 401, json: async () => ({ message: 'Authentication required' }) } as Response;
+    }
+    if (url.includes('/api/health')) {
+      if (healthResponse instanceof Error) throw healthResponse;
+      return { ok: true, json: async () => healthResponse } as Response;
+    }
+    return { ok: true, json: async () => [] } as Response;
+  });
+}
+
 describe('App', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -10,14 +24,11 @@ describe('App', () => {
   });
 
   it('renders storefront hero and displays UP health status from /api/health', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        status: 'UP',
-        service: 'test-adm-app-backend',
-        database: 'UP',
-      }),
-    } as Response);
+    mockFetchForApp({
+      status: 'UP',
+      service: 'test-adm-app-backend',
+      database: 'UP',
+    });
 
     render(<App />);
 
@@ -34,7 +45,10 @@ describe('App', () => {
   it('shows offline error state with retry button when /api/health fails', async () => {
     let healthCalls = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = typeof input === 'string' ? input : input.toString();
+      const url = typeof input === 'string' ? input : (input as Request).url ?? input.toString();
+      if (url.includes('/api/auth/me')) {
+        return { ok: false, status: 401, json: async () => ({ message: 'Authentication required' }) } as Response;
+      }
       if (url.includes('/api/health')) {
         healthCalls += 1;
         if (healthCalls === 1) {
@@ -67,10 +81,7 @@ describe('App', () => {
   });
 
   it('toggles between light and dark theme', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ status: 'UP', service: 'test-adm-app-backend' }),
-    } as Response);
+    mockFetchForApp({ status: 'UP', service: 'test-adm-app-backend' });
 
     render(<App />);
 

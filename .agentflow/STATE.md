@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T195738Z-T-f60a-checkout-ticket-done-E-xvfe-done
+built_from: 20261125T200611Z-T-fegr-auth-ticket-done-E-7kra-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-fegr-auth, T-kyt6-order-history, T-rjh2-e2e-verify
-- counts: backlog: 8, done: 9, cancelled: 0
+- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-kyt6-order-history, T-rjh2-e2e-verify, T-s34e-seo
+- counts: backlog: 7, done: 10, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T195738Z ticket-done E-xvfe-done — Closed T-f60a-checkout cleanly (actual: 8m, tokens: ~16k)
-- 20261125T195738Z diff-checked E-8g1p-diff-checked — Diff check -> pass (changed: 14, off-manifest: 0)
-- 20261125T195737Z step-verified E-8572-step-verified — Verify AC-all -> pass (V-33ed-ac-all)
-- 20261125T195202Z ticket-started E-esdw-ticket-started — Started T-f60a-checkout at baseline 76ee41e5480847a1dc67a8fd7e93ef84bece3c04
-- 20261125T195202Z manifest-approved E-rg2c-manifest-approved — Manifest M-3qb7-f60a-plan for T-f60a-checkout (approved)
+- 20261125T200611Z ticket-done E-7kra-done — Closed T-fegr-auth cleanly (actual: 12m, tokens: ~20k)
+- 20261125T200611Z diff-checked E-6ara-diff-checked — Diff check -> pass (changed: 27, off-manifest: 0)
+- 20261125T200548Z step-failed E-nkzt-step-failed — Diff check -> fail (changed: 24, off-manifest: 1)
+- 20261125T200527Z step-verified E-p67d-step-verified — Verify AC-all -> pass (V-n4ym-ac-all)
+- 20261125T200301Z step-failed E-y94h-step-failed — Verify AC-all -> fail (V-5xzs-ac-all)
 
 ## Open Blockers
 - none
