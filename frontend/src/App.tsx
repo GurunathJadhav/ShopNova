@@ -15,16 +15,8 @@ import {
   syncServerCart,
   validatePromoCode,
 } from './services/cartStorage';
+import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import type { CartItem, Product } from './types/product';
-
-type Theme = 'light' | 'dark';
-
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
-  const stored = window.localStorage.getItem('theme');
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
 
 function getSlugFromHash(): string | null {
   if (typeof window === 'undefined') return null;
@@ -32,8 +24,8 @@ function getSlugFromHash(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-export default function App() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+function AppContent() {
+  const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +40,6 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState<boolean>(false);
   const [cartSyncing, setCartSyncing] = useState<boolean>(false);
   const [cartSyncError, setCartSyncError] = useState<string | null>(null);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    window.localStorage.setItem('theme', theme);
-  }, [theme]);
 
   useEffect(() => {
     saveGuestCart(cart);
@@ -247,10 +234,6 @@ export default function App() {
 
   const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
-
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -344,5 +327,13 @@ export default function App() {
         onContinueShopping={backToCatalog}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
