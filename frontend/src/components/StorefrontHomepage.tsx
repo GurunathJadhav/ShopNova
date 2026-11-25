@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, RefreshCw, ShoppingBag } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpDown, RefreshCw, Search, ShoppingBag, X } from 'lucide-react';
 import type { Product } from '../types/product';
+
+export type SortOption = 'featured' | 'newest' | 'price-asc' | 'price-desc';
 
 export interface HealthResponse {
   status: string;
@@ -58,6 +60,16 @@ export function StorefrontHomepage({
   onSelectProduct,
 }: StorefrontHomepageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [debouncedQuery, setDebouncedQuery] = useState<string>('');
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -71,9 +83,36 @@ export function StorefrontHomepage({
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'All') return products;
-    return products.filter((product) => product.category === selectedCategory);
-  }, [products, selectedCategory]);
+    const normalizedQuery = debouncedQuery.toLowerCase();
+    const filtered = products.filter((product) => {
+      const matchesCategory =
+        selectedCategory === 'All' || product.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!normalizedQuery) return true;
+      return (
+        product.name.toLowerCase().includes(normalizedQuery) ||
+        product.description.toLowerCase().includes(normalizedQuery)
+      );
+    });
+
+    if (sortBy === 'price-asc') {
+      return [...filtered].sort((a, b) => a.basePrice - b.basePrice);
+    }
+    if (sortBy === 'price-desc') {
+      return [...filtered].sort((a, b) => b.basePrice - a.basePrice);
+    }
+    if (sortBy === 'newest') {
+      return [...filtered].reverse();
+    }
+    return filtered;
+  }, [products, selectedCategory, debouncedQuery, sortBy]);
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setDebouncedQuery('');
+    setSelectedCategory('All');
+    setSortBy('featured');
+  };
 
   const handleSelectCollection = (category: string) => {
     setSelectedCategory(category);
@@ -194,6 +233,48 @@ export function StorefrontHomepage({
           </span>
         </div>
 
+        <div className="catalog-controls">
+          <div className="catalog-search">
+            <Search size={16} className="catalog-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="catalog-search-input"
+              aria-label="Search products"
+              placeholder="Search products by name or description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="catalog-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchQuery('');
+                  setDebouncedQuery('');
+                }}
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          <div className="catalog-sort">
+            <ArrowUpDown size={15} className="catalog-sort-icon" aria-hidden="true" />
+            <select
+              className="catalog-sort-select"
+              aria-label="Sort products"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+            >
+              <option value="featured">Featured</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
         <nav className="category-nav" aria-label="Product categories">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.name;
@@ -214,13 +295,20 @@ export function StorefrontHomepage({
 
         {filteredProducts.length === 0 ? (
           <div className="catalog-empty" data-testid="catalog-empty">
-            <p className="status-meta">No pieces found in {selectedCategory}.</p>
+            <p className="catalog-empty-title">
+              {debouncedQuery
+                ? `No products match "${debouncedQuery}"${selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}.`
+                : `No pieces found in ${selectedCategory}.`}
+            </p>
+            <p className="catalog-empty-hint">
+              Try adjusting your search or clearing filters to explore all pieces.
+            </p>
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => setSelectedCategory('All')}
+              onClick={handleClearFilters}
             >
-              Show All Pieces
+              Clear Filters
             </button>
           </div>
         ) : (
