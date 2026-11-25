@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, RefreshCw, ShoppingBag, Sun } from 'lucide-react';
+import { ProductDetailPage } from './components/ProductDetailPage';
+import { MOCK_PRODUCTS } from './data/mockProducts';
+import type { CartItem, Product } from './types/product';
 
 interface HealthResponse {
   status: string;
@@ -16,16 +19,46 @@ function getInitialTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function getSlugFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.hash.match(/^#\/products\/([^/]+)$/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(getSlugFromHash);
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [pdpLoading, setPdpLoading] = useState<boolean>(false);
+  const [pdpError, setPdpError] = useState<string | null>(null);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('atelier_cart');
+      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     window.localStorage.setItem('theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem('atelier_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    const onHashChange = () => setSelectedSlug(getSlugFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -49,6 +82,88 @@ export default function App() {
     void fetchHealth();
   }, [fetchHealth]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/products')
+      .then((res) => (res.ok ? (res.json() as Promise<Product[]>) : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        }
+      })
+      .catch(() => {
+        // Keep fallback catalog when backend is offline in unit tests
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadProductDetail = useCallback(
+    async (slug: string) => {
+      setPdpLoading(true);
+      setPdpError(null);
+      const fallback = products.find((p) => p.slug === slug) ?? null;
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(slug)}`);
+        if (res.ok) {
+          const data = (await res.json()) as Product;
+          setActiveProduct(data);
+          return;
+        }
+        if (fallback) {
+          setActiveProduct(fallback);
+        } else {
+          setPdpError('Product not found');
+          setActiveProduct(null);
+        }
+      } catch {
+        if (fallback) {
+          setActiveProduct(fallback);
+        } else {
+          setPdpError('Unable to load product details');
+          setActiveProduct(null);
+        }
+      } finally {
+        setPdpLoading(false);
+      }
+    },
+    [products]
+  );
+
+  useEffect(() => {
+    if (selectedSlug) {
+      void loadProductDetail(selectedSlug);
+    } else {
+      setActiveProduct(null);
+      setPdpError(null);
+    }
+  }, [selectedSlug, loadProductDetail]);
+
+  const openProduct = (slug: string) => {
+    window.location.hash = `#/products/${encodeURIComponent(slug)}`;
+    setSelectedSlug(slug);
+  };
+
+  const backToCatalog = () => {
+    window.location.hash = '';
+    setSelectedSlug(null);
+  };
+
+  const handleAddToCart = (item: CartItem) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.variantId === item.variantId);
+      if (existing) {
+        return prev.map((i) =>
+          i.variantId === item.variantId ? { ...i, quantity: i.quantity + item.quantity } : i
+        );
+      }
+      return [...prev, item];
+    });
+  };
+
+  const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
@@ -57,98 +172,143 @@ export default function App() {
     <div className="app-shell">
       <header className="site-header">
         <div className="container header-inner">
-          <a href="/" className="brand">
+          <a
+            href="#/"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              backToCatalog();
+            }}
+          >
             ATELIER
           </a>
           <nav className="nav-links" aria-label="Primary navigation">
-            <a href="#collections">Collections</a>
+            <a
+              href="#collections"
+              onClick={(e) => {
+                if (selectedSlug) {
+                  e.preventDefault();
+                  backToCatalog();
+                }
+              }}
+            >
+              Collections
+            </a>
             <a href="#new-arrivals">New Arrivals</a>
             <a href="#about">About</a>
           </nav>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-          >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
+          <div className="header-actions">
+            <span className="cart-pill" aria-label={`Shopping cart: ${totalCartItems} items`}>
+              <ShoppingBag size={16} />
+              <span>{totalCartItems}</span>
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="main-content">
-        <div className="container">
-          <section className="hero" aria-labelledby="hero-heading">
-            <div>
-              <span className="eyebrow">Autumn / Winter 2026</span>
-              <h1 id="hero-heading" className="hero-title">
-                Curated Essentials for Modern Living
-              </h1>
-              <p className="hero-subtitle">
-                Minimalist silhouettes crafted with enduring materials. Your storefront skeleton is
-                live and wired to the Spring Boot API.
-              </p>
-              <a href="#collections" className="btn-primary">
-                <ShoppingBag size={18} />
-                Explore Collection
-              </a>
-            </div>
-
-            <aside className="status-card" aria-label="Backend API health status">
-              <div className="status-header">
-                <span className="status-label">API &amp; Database Health</span>
-                {loading ? (
-                  <span className="badge badge-warning">Checking...</span>
-                ) : error ? (
-                  <span className="badge badge-danger">Offline</span>
-                ) : (
-                  <span className="badge badge-success">{health?.status ?? 'UP'}</span>
-                )}
+        {selectedSlug ? (
+          <ProductDetailPage
+            product={activeProduct}
+            loading={pdpLoading}
+            error={pdpError}
+            onRetry={() => void loadProductDetail(selectedSlug)}
+            onBack={backToCatalog}
+            onAddToCart={handleAddToCart}
+          />
+        ) : (
+          <div className="container">
+            <section className="hero" aria-labelledby="hero-heading">
+              <div>
+                <span className="eyebrow">Autumn / Winter 2026</span>
+                <h1 id="hero-heading" className="hero-title">
+                  Curated Essentials for Modern Living
+                </h1>
+                <p className="hero-subtitle">
+                  Minimalist silhouettes crafted with enduring materials. Explore our latest capsule
+                  below.
+                </p>
+                <a href="#collections" className="btn-primary">
+                  <ShoppingBag size={18} />
+                  Explore Collection
+                </a>
               </div>
 
-              {loading && (
-                <p className="status-meta">Connecting to Spring Boot backend via /api/health...</p>
-              )}
+              <aside className="status-card" aria-label="Backend API health status">
+                <div className="status-header">
+                  <span className="status-label">API &amp; Database Health</span>
+                  {loading ? (
+                    <span className="badge badge-warning">Checking...</span>
+                  ) : error ? (
+                    <span className="badge badge-danger">Offline</span>
+                  ) : (
+                    <span className="badge badge-success">{health?.status ?? 'UP'}</span>
+                  )}
+                </div>
 
-              {!loading && error && (
-                <div>
-                  <p className="status-meta">Backend unreachable ({error}).</p>
+                {loading && (
+                  <p className="status-meta">Connecting to Spring Boot backend via /api/health...</p>
+                )}
+
+                {!loading && error && (
+                  <div>
+                    <p className="status-meta">Backend unreachable ({error}).</p>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ marginTop: '0.75rem' }}
+                      onClick={() => void fetchHealth()}
+                    >
+                      <RefreshCw size={14} />
+                      Retry Connection
+                    </button>
+                  </div>
+                )}
+
+                {!loading && !error && health && (
+                  <div>
+                    <p className="status-meta">Service: {health.service}</p>
+                    <p className="status-meta">Database: {health.database ?? 'UP'}</p>
+                  </div>
+                )}
+              </aside>
+            </section>
+
+            <section id="collections" className="catalog-section" aria-labelledby="catalog-heading">
+              <div className="catalog-header">
+                <h2 id="catalog-heading">Featured Pieces</h2>
+                <span className="status-meta">{products.length} items</span>
+              </div>
+              <div className="grid-3">
+                {products.map((product) => (
                   <button
+                    key={product.id}
                     type="button"
-                    className="btn-secondary"
-                    style={{ marginTop: '0.75rem' }}
-                    onClick={() => void fetchHealth()}
+                    className="product-card"
+                    onClick={() => openProduct(product.slug)}
                   >
-                    <RefreshCw size={14} />
-                    Retry Connection
+                    <div className="product-card-img">
+                      <img src={product.images[0]} alt={product.name} />
+                    </div>
+                    <div className="product-card-body">
+                      <span className="eyebrow">{product.category}</span>
+                      <h3>{product.name}</h3>
+                      <span className="product-card-price">${product.basePrice.toFixed(2)}</span>
+                    </div>
                   </button>
-                </div>
-              )}
-
-              {!loading && !error && health && (
-                <div>
-                  <p className="status-meta">Service: {health.service}</p>
-                  <p className="status-meta">Database: {health.database ?? 'UP'}</p>
-                </div>
-              )}
-            </aside>
-          </section>
-
-          <section id="collections" className="grid-3" aria-label="Platform capabilities">
-            <article className="feature-card">
-              <h2>Storefront &amp; Catalog</h2>
-              <p>Responsive product browsing, rich variant selection, and instant search.</p>
-            </article>
-            <article className="feature-card">
-              <h2>Cart &amp; Checkout</h2>
-              <p>Persistent shopping bag, promo codes, and Stripe test-mode payments.</p>
-            </article>
-            <article className="feature-card">
-              <h2>Admin &amp; Inventory</h2>
-              <p>Real-time product CRUD, stock tracking, and order fulfillment workflows.</p>
-            </article>
-          </section>
-        </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
       </main>
 
       <footer className="site-footer">
