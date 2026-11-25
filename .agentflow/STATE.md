@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T185756Z-T-079s-scaffolding-ticket-done-E-k6h0-done
+built_from: 20261125T190337Z-T-1f2w-pdp-ticket-done-E-37r0-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-1f2w-pdp, T-219m-cart, T-36pq-homepage, T-6kx7-admin-orders, T-8tth-states-polish
-- counts: backlog: 16, done: 1, cancelled: 0
+- next-ready: T-219m-cart, T-36pq-homepage, T-6kx7-admin-orders, T-8tth-states-polish, T-9zyj-payment
+- counts: backlog: 15, done: 2, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T185756Z ticket-done E-k6h0-done — Closed T-079s-scaffolding cleanly (actual: 18m, tokens: ~22k)
-- 20261125T185756Z step-verified E-yrqb-step-verified — Verify AC-all -> pass (V-20gx-ac-all)
-- 20261125T185756Z diff-checked E-1ws4-diff-checked — Diff check -> pass (changed: 28, off-manifest: 0)
-- 20261125T185638Z step-failed E-bq87-step-failed — Diff check -> fail (changed: 20, off-manifest: 2)
-- 20261125T184141Z ticket-started E-hjfq-ticket-started — Started T-079s-scaffolding at baseline df02502953f1ac148657e7cef54aa8b55d57823f
+- 20261125T190337Z ticket-done E-37r0-done — Closed T-1f2w-pdp cleanly (actual: 10m, tokens: ~18k)
+- 20261125T190337Z step-verified E-9xbq-step-verified — Verify AC-all -> pass (V-feep-ac-all)
+- 20261125T190337Z diff-checked E-6hdf-diff-checked — Diff check -> pass (changed: 19, off-manifest: 0)
+- 20261125T185905Z ticket-started E-fa39-ticket-started — Started T-1f2w-pdp at baseline aebfba5f6954dd9513b3ac373844e8fe061365cc
+- 20261125T185904Z manifest-approved E-18gk-manifest-approved — Manifest M-58p5-1f2w-plan for T-1f2w-pdp (approved)
 
 ## Open Blockers
 - none

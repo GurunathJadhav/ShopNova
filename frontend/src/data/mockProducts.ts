@@ -1,0 +1,206 @@
+import type { Product } from '../types/product';
+
+function makeSwatchSvg(label: string, bg: string, fg: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 800 960"><rect width="800" height="960" fill="${bg}"/><rect x="120" y="140" width="560" height="680" rx="24" fill="none" stroke="${fg}" stroke-opacity="0.22" stroke-width="2"/><text x="400" y="470" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="4" fill="${fg}">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export const MOCK_PRODUCTS: Product[] = [
+  {
+    id: 'prod-merino-coat',
+    slug: 'tailored-merino-overcoat',
+    name: 'Tailored Merino Overcoat',
+    category: 'Outerwear',
+    basePrice: 280,
+    description:
+      'Double-faced Italian merino wool overcoat with a relaxed dropped shoulder, concealed horn button placket, and breathable cupro lining for effortless layering.',
+    images: [
+      makeSwatchSvg('MERINO OVERCOAT — CHARCOAL FRONT', '#1f2937', '#f9fafb'),
+      makeSwatchSvg('MERINO OVERCOAT — DETAIL WEAVE', '#374151', '#f3f4f6'),
+      makeSwatchSvg('MERINO OVERCOAT — OATMEAL', '#e5dfd5', '#1f2937'),
+      makeSwatchSvg('MERINO OVERCOAT — BACK SILHOUETTE', '#111827', '#e5e7eb'),
+    ],
+    variants: [
+      {
+        id: 'var-mc-charcoal-s',
+        size: 'S',
+        color: 'Charcoal',
+        colorHex: '#1f2937',
+        price: 280,
+        stock: 8,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — CHARCOAL FRONT', '#1f2937', '#f9fafb'),
+      },
+      {
+        id: 'var-mc-charcoal-m',
+        size: 'M',
+        color: 'Charcoal',
+        colorHex: '#1f2937',
+        price: 280,
+        stock: 3,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — CHARCOAL FRONT', '#1f2937', '#f9fafb'),
+      },
+      {
+        id: 'var-mc-charcoal-l',
+        size: 'L',
+        color: 'Charcoal',
+        colorHex: '#1f2937',
+        price: 295,
+        stock: 0,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — CHARCOAL FRONT', '#1f2937', '#f9fafb'),
+      },
+      {
+        id: 'var-mc-oatmeal-s',
+        size: 'S',
+        color: 'Oatmeal',
+        colorHex: '#d6cfc2',
+        price: 290,
+        stock: 5,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — OATMEAL', '#e5dfd5', '#1f2937'),
+      },
+      {
+        id: 'var-mc-oatmeal-m',
+        size: 'M',
+        color: 'Oatmeal',
+        colorHex: '#d6cfc2',
+        price: 290,
+        stock: 2,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — OATMEAL', '#e5dfd5', '#1f2937'),
+      },
+      {
+        id: 'var-mc-oatmeal-l',
+        size: 'L',
+        color: 'Oatmeal',
+        colorHex: '#d6cfc2',
+        price: 305,
+        stock: 6,
+        imageUrl: makeSwatchSvg('MERINO OVERCOAT — OATMEAL', '#e5dfd5', '#1f2937'),
+      },
+    ],
+    reviews: [
+      {
+        id: 'rev-1',
+        author: 'Maya Lin',
+        rating: 5,
+        date: '2026-11-18',
+        title: 'Immaculate drape and warmth',
+        comment: 'The double-faced wool feels substantial without being heavy. True to size.',
+        verifiedPurchase: true,
+      },
+      {
+        id: 'rev-2',
+        author: 'Daniel Park',
+        rating: 4,
+        date: '2026-11-10',
+        title: 'Clean tailoring',
+        comment: 'Sleeves are slightly long on me, otherwise an effortless everyday coat.',
+        verifiedPurchase: true,
+      },
+      {
+        id: 'rev-3',
+        author: 'Elena Rostova',
+        rating: 5,
+        date: '2026-10-29',
+        title: 'Oatmeal shade is gorgeous',
+        comment: 'Pairs with everything in my wardrobe. Worth every penny.',
+        verifiedPurchase: true,
+      },
+      {
+        id: 'rev-4',
+        author: 'Marcus Vance',
+        rating: 5,
+        date: '2026-10-14',
+        title: 'My go-to winter layer',
+        comment: 'Wore it through a week of chilly commutes and it still looks brand new.',
+        verifiedPurchase: false,
+      },
+    ],
+  },
+  {
+    id: 'prod-linen-shirt',
+    slug: 'relaxed-linen-overshirt',
+    name: 'Relaxed Linen Overshirt',
+    category: 'Shirts',
+    basePrice: 125,
+    description:
+      'Garment-washed European flax linen overshirt with corozo nut buttons and twin chest utility pockets.',
+    images: [
+      makeSwatchSvg('LINEN OVERSHIRT — SAGE', '#5f6f65', '#f9fafb'),
+      makeSwatchSvg('LINEN OVERSHIRT — ECRU', '#ede8df', '#1f2937'),
+    ],
+    variants: [
+      {
+        id: 'var-ls-sage-m',
+        size: 'M',
+        color: 'Sage',
+        colorHex: '#5f6f65',
+        price: 125,
+        stock: 12,
+        imageUrl: makeSwatchSvg('LINEN OVERSHIRT — SAGE', '#5f6f65', '#f9fafb'),
+      },
+      {
+        id: 'var-ls-ecru-m',
+        size: 'M',
+        color: 'Ecru',
+        colorHex: '#ede8df',
+        price: 125,
+        stock: 4,
+        imageUrl: makeSwatchSvg('LINEN OVERSHIRT — ECRU', '#ede8df', '#1f2937'),
+      },
+    ],
+    reviews: [
+      {
+        id: 'rev-5',
+        author: 'Noah Sterling',
+        rating: 5,
+        date: '2026-11-02',
+        title: 'Soft right out of the box',
+        comment: 'Great weight for transitional weather.',
+        verifiedPurchase: true,
+      },
+    ],
+  },
+  {
+    id: 'prod-selvedge-trouser',
+    slug: 'pleated-wool-trouser',
+    name: 'Pleated Wool Trouser',
+    category: 'Trousers',
+    basePrice: 165,
+    description:
+      'High-waisted single-pleat trouser tailored in breathable worsted wool with a subtle tapered leg.',
+    images: [
+      makeSwatchSvg('WOOL TROUSER — SLATE', '#334155', '#f8fafc'),
+      makeSwatchSvg('WOOL TROUSER — ESPRESSO', '#3f2e26', '#faf5f0'),
+    ],
+    variants: [
+      {
+        id: 'var-wt-slate-m',
+        size: 'M',
+        color: 'Slate',
+        colorHex: '#334155',
+        price: 165,
+        stock: 7,
+        imageUrl: makeSwatchSvg('WOOL TROUSER — SLATE', '#334155', '#f8fafc'),
+      },
+      {
+        id: 'var-wt-espresso-l',
+        size: 'L',
+        color: 'Espresso',
+        colorHex: '#3f2e26',
+        price: 175,
+        stock: 2,
+        imageUrl: makeSwatchSvg('WOOL TROUSER — ESPRESSO', '#3f2e26', '#faf5f0'),
+      },
+    ],
+    reviews: [
+      {
+        id: 'rev-6',
+        author: 'Claire Bennett',
+        rating: 4,
+        date: '2026-10-20',
+        title: 'Sharp silhouette',
+        comment: 'Comfortable waistband and crisp crease.',
+        verifiedPurchase: true,
+      },
+    ],
+  },
+];

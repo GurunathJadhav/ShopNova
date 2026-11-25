@@ -32,17 +32,25 @@ describe('App', () => {
   });
 
   it('shows offline error state with retry button when /api/health fails', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockRejectedValueOnce(new Error('Network error'))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          status: 'UP',
-          service: 'test-adm-app-backend',
-          database: 'UP',
-        }),
-      } as Response);
+    let healthCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/health')) {
+        healthCalls += 1;
+        if (healthCalls === 1) {
+          throw new Error('Network error');
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            status: 'UP',
+            service: 'test-adm-app-backend',
+            database: 'UP',
+          }),
+        } as Response;
+      }
+      return { ok: true, json: async () => [] } as Response;
+    });
 
     render(<App />);
 
@@ -55,7 +63,7 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByText('UP')).toBeInTheDocument();
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(healthCalls).toBe(2);
   });
 
   it('toggles between light and dark theme', async () => {
