@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Moon, RefreshCw, ShoppingBag, Sun } from 'lucide-react';
+import { Moon, ShoppingBag, Sun } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
 import { ProductDetailPage } from './components/ProductDetailPage';
+import { StorefrontHomepage, type HealthResponse } from './components/StorefrontHomepage';
 import { MOCK_PRODUCTS } from './data/mockProducts';
 import {
   computeCartTotals,
@@ -15,12 +16,6 @@ import {
   validatePromoCode,
 } from './services/cartStorage';
 import type { CartItem, Product } from './types/product';
-
-interface HealthResponse {
-  status: string;
-  service: string;
-  database?: string;
-}
 
 type Theme = 'light' | 'dark';
 
@@ -318,89 +313,14 @@ export default function App() {
             onAddToCart={handleAddToCart}
           />
         ) : (
-          <div className="container">
-            <section className="hero" aria-labelledby="hero-heading">
-              <div>
-                <span className="eyebrow">Autumn / Winter 2026</span>
-                <h1 id="hero-heading" className="hero-title">
-                  Curated Essentials for Modern Living
-                </h1>
-                <p className="hero-subtitle">
-                  Minimalist silhouettes crafted with enduring materials. Explore our latest capsule
-                  below.
-                </p>
-                <a href="#collections" className="btn-primary">
-                  <ShoppingBag size={18} />
-                  Explore Collection
-                </a>
-              </div>
-
-              <aside className="status-card" aria-label="Backend API health status">
-                <div className="status-header">
-                  <span className="status-label">API &amp; Database Health</span>
-                  {loading ? (
-                    <span className="badge badge-warning">Checking...</span>
-                  ) : error ? (
-                    <span className="badge badge-danger">Offline</span>
-                  ) : (
-                    <span className="badge badge-success">{health?.status ?? 'UP'}</span>
-                  )}
-                </div>
-
-                {loading && (
-                  <p className="status-meta">Connecting to Spring Boot backend via /api/health...</p>
-                )}
-
-                {!loading && error && (
-                  <div>
-                    <p className="status-meta">Backend unreachable ({error}).</p>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ marginTop: '0.75rem' }}
-                      onClick={() => void fetchHealth()}
-                    >
-                      <RefreshCw size={14} />
-                      Retry Connection
-                    </button>
-                  </div>
-                )}
-
-                {!loading && !error && health && (
-                  <div>
-                    <p className="status-meta">Service: {health.service}</p>
-                    <p className="status-meta">Database: {health.database ?? 'UP'}</p>
-                  </div>
-                )}
-              </aside>
-            </section>
-
-            <section id="collections" className="catalog-section" aria-labelledby="catalog-heading">
-              <div className="catalog-header">
-                <h2 id="catalog-heading">Featured Pieces</h2>
-                <span className="status-meta">{products.length} items</span>
-              </div>
-              <div className="grid-3">
-                {products.map((product) => (
-                  <button
-                    key={product.id}
-                    type="button"
-                    className="product-card"
-                    onClick={() => openProduct(product.slug)}
-                  >
-                    <div className="product-card-img">
-                      <img src={product.images[0]} alt={product.name} />
-                    </div>
-                    <div className="product-card-body">
-                      <span className="eyebrow">{product.category}</span>
-                      <h3>{product.name}</h3>
-                      <span className="product-card-price">${product.basePrice.toFixed(2)}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
-          </div>
+          <StorefrontHomepage
+            products={products}
+            health={health}
+            healthLoading={loading}
+            healthError={error}
+            onRetryHealth={() => void fetchHealth()}
+            onSelectProduct={openProduct}
+          />
         )}
       </main>
 
