@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T191526Z-T-36pq-homepage-ticket-done-E-zq36-done
+built_from: 20261125T192544Z-T-aywj-db-schema-seed-ticket-done-E-2kde-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-9zyj-payment, T-aywj-db-schema-seed, T-dhn1-design-system
-- counts: backlog: 13, done: 4, cancelled: 0
+- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-9zyj-payment, T-dhn1-design-system, T-f60a-checkout
+- counts: backlog: 12, done: 5, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T191526Z ticket-done E-zq36-done — Closed T-36pq-homepage cleanly (actual: 6m, tokens: ~14k)
-- 20261125T191524Z step-verified E-19jm-step-verified — Verify AC-all -> pass (V-p7rk-ac-all)
-- 20261125T191502Z diff-checked E-ddhc-diff-checked — Diff check -> pass (changed: 10, off-manifest: 0)
-- 20261125T191338Z ticket-started E-eqtm-ticket-started — Started T-36pq-homepage at baseline 3bec5cbf04bde296788d625214c60f808dbebe2a
-- 20261125T191337Z manifest-approved E-as2w-manifest-approved — Manifest M-rjvp-36pq-plan for T-36pq-homepage (approved)
+- 20261125T192544Z ticket-done E-2kde-done — Closed T-aywj-db-schema-seed cleanly (actual: 8m, tokens: ~18k)
+- 20261125T192510Z diff-checked E-e59n-diff-checked — Diff check -> pass (changed: 30, off-manifest: 0)
+- 20261125T192509Z step-verified E-dn5f-step-verified — Verify AC-all -> pass (V-1dj4-ac-all)
+- 20261125T191910Z ticket-started E-7drk-ticket-started — Started T-aywj-db-schema-seed at baseline 52223b02691088d7936bda511256ea4ca4611d08
+- 20261125T191910Z manifest-approved E-wznk-manifest-approved — Manifest M-q88j-aywj-plan for T-aywj-db-schema-seed (approved)
 
 ## Open Blockers
 - none
