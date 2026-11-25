@@ -44,6 +44,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth ->
                                 auth.requestMatchers(
+                                                "/api/orders/my",
+                                                "/api/auth/me",
+                                                "/api/auth/profile")
+                                        .authenticated()
+                                        .requestMatchers(
                                                 "/api/auth/signup",
                                                 "/api/auth/login",
                                                 "/api/auth/logout",
@@ -53,8 +58,6 @@ public class SecurityConfig {
                                                 "/api/orders/**",
                                                 "/api/cart/**")
                                         .permitAll()
-                                        .requestMatchers("/api/auth/me", "/api/auth/profile")
-                                        .authenticated()
                                         .anyRequest()
                                         .permitAll())
                 .addFilterBefore(

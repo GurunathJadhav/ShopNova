@@ -156,6 +156,7 @@ interface ProfilePageProps {
   onUserUpdated: (user: AuthUser) => void;
   onLoggedOut: () => void;
   onNavigateAuth: (mode: 'login' | 'signup') => void;
+  onViewOrders?: () => void;
   onBackToShop: () => void;
 }
 
@@ -164,6 +165,7 @@ export function ProfilePage({
   onUserUpdated,
   onLoggedOut,
   onNavigateAuth,
+  onViewOrders,
   onBackToShop,
 }: ProfilePageProps) {
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -255,7 +257,14 @@ export function ProfilePage({
             <span className="eyebrow">Account</span>
             <h1 className="checkout-title">My Profile</h1>
           </div>
-          <span className="badge badge-success">{user.role}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            {onViewOrders && (
+              <button type="button" className="btn-secondary" onClick={onViewOrders}>
+                My Orders
+              </button>
+            )}
+            <span className="badge badge-success">{user.role}</span>
+          </div>
         </div>
 
         <form onSubmit={(e) => void handleSave(e)} className="auth-form" noValidate>

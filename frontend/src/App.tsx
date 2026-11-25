@@ -4,6 +4,7 @@ import { AuthFormPage, ProfilePage } from './components/AuthPages';
 import { CartDrawer } from './components/CartDrawer';
 import { MultiStepCheckout } from './components/MultiStepCheckout';
 import { OrderConfirmationPage } from './components/OrderConfirmationPage';
+import { OrderHistoryPage } from './components/OrderHistoryPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { StorefrontHomepage, type HealthResponse } from './components/StorefrontHomepage';
 import { type OrderConfirmationData } from './components/StripePaymentForm';
@@ -49,6 +50,11 @@ function getAuthRouteFromHash(): 'login' | 'signup' | 'profile' | null {
   return null;
 }
 
+function getOrdersFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hash === '#/orders';
+}
+
 function AppContent() {
   const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -76,6 +82,7 @@ function AppContent() {
   const [authRoute, setAuthRoute] = useState<'login' | 'signup' | 'profile' | null>(
     getAuthRouteFromHash
   );
+  const [isOrdersRoute, setIsOrdersRoute] = useState<boolean>(getOrdersFromHash);
 
   useEffect(() => {
     saveGuestCart(cart);
@@ -134,6 +141,7 @@ function AppContent() {
       setIsCheckout(getCheckoutFromHash());
       setConfirmationOrderNumber(getOrderNumberFromHash());
       setAuthRoute(getAuthRouteFromHash());
+      setIsOrdersRoute(getOrdersFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -276,6 +284,7 @@ function AppContent() {
     setIsCheckout(false);
     setConfirmationOrderNumber(null);
     setAuthRoute(null);
+    setIsOrdersRoute(false);
   };
 
   const navigateAuth = (route: 'login' | 'signup' | 'profile') => {
@@ -283,7 +292,17 @@ function AppContent() {
     setSelectedSlug(null);
     setIsCheckout(false);
     setConfirmationOrderNumber(null);
+    setIsOrdersRoute(false);
     setAuthRoute(route);
+  };
+
+  const navigateOrders = () => {
+    window.location.hash = '#/orders';
+    setSelectedSlug(null);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
+    setAuthRoute(null);
+    setIsOrdersRoute(true);
   };
 
   const handleAuthSuccess = (user: AuthUser) => {
@@ -387,15 +406,24 @@ function AppContent() {
           </nav>
           <div className="header-actions">
             {currentUser ? (
-              <button
-                type="button"
-                className="header-user-btn"
-                data-testid="header-user-name"
-                onClick={() => navigateAuth('profile')}
-              >
-                <UserIcon size={15} />
-                <span>{currentUser.fullName}</span>
-              </button>
+              <div className="header-auth-links">
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={navigateOrders}
+                >
+                  My Orders
+                </button>
+                <button
+                  type="button"
+                  className="header-user-btn"
+                  data-testid="header-user-name"
+                  onClick={() => navigateAuth('profile')}
+                >
+                  <UserIcon size={15} />
+                  <span>{currentUser.fullName}</span>
+                </button>
+              </div>
             ) : (
               <div className="header-auth-links">
                 <button
@@ -449,7 +477,14 @@ function AppContent() {
             onUserUpdated={setCurrentUser}
             onLoggedOut={handleLoggedOut}
             onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
+            onViewOrders={navigateOrders}
             onBackToShop={backToCatalog}
+          />
+        ) : isOrdersRoute ? (
+          <OrderHistoryPage
+            user={currentUser}
+            onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
+            onShopNow={backToCatalog}
           />
         ) : confirmationOrderNumber ? (
           <OrderConfirmationPage

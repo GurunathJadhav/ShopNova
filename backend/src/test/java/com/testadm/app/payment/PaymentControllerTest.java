@@ -123,4 +123,70 @@ class PaymentControllerTest {
                                 .content(payload))
                 .andExpect(status().isPaymentRequired());
     }
+
+    @Test
+    void myOrdersRequiresAuthAndReturnsOnlyAuthenticatedUsersOrders() throws Exception {
+        mockMvc.perform(get("/api/orders/my")).andExpect(status().isUnauthorized());
+
+        MvcResult userAResult =
+                mockMvc.perform(
+                                post("/api/auth/signup")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"name\":\"Order User A\",\"email\":\"orderusera@example.com\",\"password\":\"secret123\"}"))
+                        .andExpect(status().isCreated())
+                        .andReturn();
+        jakarta.servlet.http.Cookie userACookie = userAResult.getResponse().getCookies()[0];
+
+        MvcResult userBResult =
+                mockMvc.perform(
+                                post("/api/auth/signup")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"name\":\"Order User B\",\"email\":\"orderuserb@example.com\",\"password\":\"secret123\"}"))
+                        .andExpect(status().isCreated())
+                        .andReturn();
+        jakarta.servlet.http.Cookie userBCookie = userBResult.getResponse().getCookies()[0];
+
+        String orderPayload =
+                """
+                {
+                  "paymentIntentId": "pi_test_my_orders_1",
+                  "cardLast4": "4242",
+                  "customerEmail": "orderusera@example.com",
+                  "shippingAddress": "742 Evergreen Terrace, Austin, TX 78701",
+                  "shippingMethod": "express",
+                  "subtotal": 125.00,
+                  "shippingCost": 15.00,
+                  "discountAmount": 0.00,
+                  "totalAmount": 140.00,
+                  "items": [
+                    {
+                      "productName": "Relaxed Linen Overshirt",
+                      "variantInfo": "Sage / M",
+                      "unitPrice": 125.00,
+                      "quantity": 1
+                    }
+                  ]
+                }
+                """;
+
+        mockMvc.perform(
+                        post("/api/payments/confirm")
+                                .cookie(userACookie)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(orderPayload))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/orders/my").cookie(userACookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].status").value("PAID"))
+                .andExpect(jsonPath("$[0].totalAmount").value(140.0))
+                .andExpect(jsonPath("$[0].items[0].productName").value("Relaxed Linen Overshirt"));
+
+        mockMvc.perform(get("/api/orders/my").cookie(userBCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }

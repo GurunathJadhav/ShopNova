@@ -2,6 +2,7 @@ package com.testadm.app.payment;
 
 import com.testadm.app.entity.Order;
 import com.testadm.app.entity.OrderItem;
+import com.testadm.app.entity.User;
 import com.testadm.app.repository.OrderRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -93,7 +95,8 @@ public class PaymentController {
     @PostMapping("/payments/confirm")
     @Transactional
     public ResponseEntity<OrderConfirmationDto> confirmPayment(
-            @RequestBody ConfirmPaymentRequest request) {
+            @RequestBody ConfirmPaymentRequest request,
+            @AuthenticationPrincipal User currentUser) {
         if (request == null
                 || request.items() == null
                 || request.items().isEmpty()
@@ -118,7 +121,7 @@ public class PaymentController {
         Order order =
                 new Order(
                         orderNumber,
-                        null,
+                        currentUser,
                         request.customerEmail().trim(),
                         BigDecimal.valueOf(request.subtotal()),
                         BigDecimal.valueOf(request.shippingCost()),
@@ -138,6 +141,23 @@ public class PaymentController {
 
         Order saved = orderRepository.save(order);
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(saved, request.shippingMethod()));
+    }
+
+    @GetMapping("/orders/my")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<OrderConfirmationDto>> getMyOrders(
+            @AuthenticationPrincipal User currentUser) {
+        if (currentUser == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        }
+        List<OrderConfirmationDto> orders =
+                orderRepository
+                        .findByUser_IdOrCustomerEmailIgnoreCaseOrderByCreatedAtDesc(
+                                currentUser.getId(), currentUser.getEmail())
+                        .stream()
+                        .map(order -> toDto(order, null))
+                        .toList();
+        return ResponseEntity.ok(orders);
     }
 
     @GetMapping("/orders/{orderNumber}")
