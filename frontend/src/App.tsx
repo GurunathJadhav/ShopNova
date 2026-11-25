@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, ShoppingBag, Sun } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
+import { MultiStepCheckout } from './components/MultiStepCheckout';
 import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { StorefrontHomepage, type HealthResponse } from './components/StorefrontHomepage';
-import { StripePaymentForm, type OrderConfirmationData } from './components/StripePaymentForm';
+import { type OrderConfirmationData } from './components/StripePaymentForm';
 import { MOCK_PRODUCTS } from './data/mockProducts';
 import {
   computeCartTotals,
@@ -366,7 +367,7 @@ function AppContent() {
             onContinueShopping={backToCatalog}
           />
         ) : isCheckout ? (
-          <StripePaymentForm
+          <MultiStepCheckout
             items={cart}
             promoCode={promoCode}
             onPaymentSuccess={handlePaymentSuccess}

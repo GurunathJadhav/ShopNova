@@ -27,8 +27,13 @@ export interface OrderConfirmationData {
 interface StripePaymentFormProps {
   items: CartItem[];
   promoCode: string | null;
+  initialEmail?: string;
+  initialShippingAddress?: string;
+  shippingMethod?: 'standard' | 'express';
+  shippingCost?: number;
   onPaymentSuccess: (order: OrderConfirmationData) => void;
   onBackToShop: () => void;
+  onBackToReview?: () => void;
 }
 
 function formatCardNumber(raw: string): string {
@@ -45,11 +50,16 @@ function formatExpiry(raw: string): string {
 export function StripePaymentForm({
   items,
   promoCode,
+  initialEmail = '',
+  initialShippingAddress = '',
+  shippingMethod = 'standard',
+  shippingCost = 0,
   onPaymentSuccess,
   onBackToShop,
+  onBackToReview,
 }: StripePaymentFormProps) {
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [shippingAddress, setShippingAddress] = useState('');
+  const [customerEmail, setCustomerEmail] = useState(initialEmail);
+  const [shippingAddress, setShippingAddress] = useState(initialShippingAddress);
   const [cardholderName, setCardholderName] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -58,7 +68,7 @@ export function StripePaymentForm({
   const [error, setError] = useState<string | null>(null);
 
   const { subtotal, discountAmount, total, appliedPromo } = computeCartTotals(items, promoCode);
-  const shippingCost = 0;
+  const grandTotal = Math.round((total + shippingCost) * 100) / 100;
 
   if (items.length === 0) {
     return (
@@ -112,7 +122,7 @@ export function StripePaymentForm({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amountCents: Math.round(total * 100),
+          amountCents: Math.round(grandTotal * 100),
           currency: 'usd',
         }),
       });
@@ -134,11 +144,11 @@ export function StripePaymentForm({
           cardLast4: rawCardDigits.slice(-4),
           customerEmail: customerEmail.trim(),
           shippingAddress: shippingAddress.trim(),
-          shippingMethod: 'standard',
+          shippingMethod,
           subtotal,
           shippingCost,
           discountAmount,
-          totalAmount: total,
+          totalAmount: grandTotal,
           items: items.map((item) => ({
             productName: item.name,
             variantInfo: `${item.color} / ${item.size}`,
@@ -164,9 +174,13 @@ export function StripePaymentForm({
 
   return (
     <div className="container checkout-page">
-      <button type="button" className="btn-link checkout-back-btn" onClick={onBackToShop}>
+      <button
+        type="button"
+        className="btn-link checkout-back-btn"
+        onClick={onBackToReview ?? onBackToShop}
+      >
         <ArrowLeft size={16} />
-        Back to Storefront
+        {onBackToReview ? 'Back to Order Review' : 'Back to Storefront'}
       </button>
 
       <div className="checkout-grid">
@@ -299,7 +313,7 @@ export function StripePaymentForm({
             disabled={submitting}
           >
             <Lock size={16} />
-            {submitting ? 'Processing Payment...' : `Pay $${total.toFixed(2)}`}
+            {submitting ? 'Processing Payment...' : `Pay $${grandTotal.toFixed(2)}`}
           </button>
         </form>
 
@@ -334,11 +348,11 @@ export function StripePaymentForm({
             )}
             <div className="cart-summary-row">
               <span>Shipping</span>
-              <span>Free</span>
+              <span>{shippingCost === 0 ? 'Free' : `$${shippingCost.toFixed(2)}`}</span>
             </div>
             <div className="cart-summary-row is-total">
               <span>Total</span>
-              <span data-testid="checkout-total">${total.toFixed(2)}</span>
+              <span data-testid="checkout-total">${grandTotal.toFixed(2)}</span>
             </div>
           </div>
         </aside>
