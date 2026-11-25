@@ -5,7 +5,7 @@
 - **Project:** TEST-ADM-APP — Full-stack modern E-Commerce web application with storefront, checkout, auth, and admin dashboard (GitHub: @Gurunath Jadhav)
 - **Mode (strictness):** `balanced` · **Phase:** `implementation` · **Profile:** `web-app`
 - **Stack:** <to-be-determined-during-discovery> · **Conventions:** <to-be-determined-during-discovery>
-- **Progress:** 11/17 tickets done, 6 remaining
+- **Progress:** 12/17 tickets done, 5 remaining
 
 ## Approved Requirements (20)
 - `REQ-04d7-order-history-for-authenticated-users` [must/baselined] Order history for authenticated users
@@ -39,13 +39,12 @@
 ## Environment & Verification Commands
 - **ENV-c49z-runtime:** OS=Windows Node=v22.12.0 Python=Python 3.13.9 PkgMgr=unknown
 
-## Ordered Build Queue (6 remaining)
-1. `T-6kx7-admin-orders` [MVP-3 | M | backlog] — Admin dashboard: order management and status updates (`.agentflow/tickets/T-6kx7-admin-orders.md`)
-2. `T-8tth-states-polish` [MVP-3 | S | backlog] — Empty, loading, and error states across all views (`.agentflow/tickets/T-8tth-states-polish.md`)
-3. `T-rjh2-e2e-verify` [MVP-3 | S | backlog] — End-to-end verification: full build, test suite, live smoke check (`.agentflow/tickets/T-rjh2-e2e-verify.md`)
-4. `T-tjc2-admin-products` [MVP-3 | M | backlog] — Admin dashboard: product CRUD and inventory management (`.agentflow/tickets/T-tjc2-admin-products.md`)
-5. `T-wbd8-a11y` [MVP-3 | S | backlog] — Accessibility audit and fixes: keyboard nav, ARIA, contrast (`.agentflow/tickets/T-wbd8-a11y.md`)
-6. `T-s34e-seo` [MVP-3 | S | backlog] — SEO meta tags and semantic HTML across all pages (`.agentflow/tickets/T-s34e-seo.md`)
+## Ordered Build Queue (5 remaining)
+1. `T-8tth-states-polish` [MVP-3 | S | backlog] — Empty, loading, and error states across all views (`.agentflow/tickets/T-8tth-states-polish.md`)
+2. `T-rjh2-e2e-verify` [MVP-3 | S | backlog] — End-to-end verification: full build, test suite, live smoke check (`.agentflow/tickets/T-rjh2-e2e-verify.md`)
+3. `T-tjc2-admin-products` [MVP-3 | M | backlog] — Admin dashboard: product CRUD and inventory management (`.agentflow/tickets/T-tjc2-admin-products.md`)
+4. `T-wbd8-a11y` [MVP-3 | S | backlog] — Accessibility audit and fixes: keyboard nav, ARIA, contrast (`.agentflow/tickets/T-wbd8-a11y.md`)
+5. `T-s34e-seo` [MVP-3 | S | backlog] — SEO meta tags and semantic HTML across all pages (`.agentflow/tickets/T-s34e-seo.md`)
 
 ## Fresh-Session Execution Rules (Anti-Context-Pollution)
 1. **Read ONLY:** `.agentflow/STATE.md`, `.agentflow/BUILD-BRIEF.md`, and the **1 active ticket file** + `.agentflow/skills/frontend-and-ui-craft/SKILL.md`. Never bulk-read old `questions/` or `events/`.

@@ -173,6 +173,10 @@ public class PaymentController {
     }
 
     private OrderConfirmationDto toDto(Order order, String shippingMethod) {
+        return toOrderDto(order, shippingMethod);
+    }
+
+    public static OrderConfirmationDto toOrderDto(Order order, String shippingMethod) {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d, yyyy");
         int minDays = "express".equalsIgnoreCase(shippingMethod) ? 2 : 5;
         int maxDays = "express".equalsIgnoreCase(shippingMethod) ? 3 : 7;

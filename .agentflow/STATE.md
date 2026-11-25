@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T202200Z-T-kyt6-order-history-ticket-done-E-96p3-done
+built_from: 20261125T202739Z-T-6kx7-admin-orders-ticket-done-E-kk66-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-rjh2-e2e-verify, T-s34e-seo, T-tjc2-admin-products
-- counts: backlog: 6, done: 11, cancelled: 0
+- next-ready: T-8tth-states-polish, T-rjh2-e2e-verify, T-s34e-seo, T-tjc2-admin-products, T-wbd8-a11y
+- counts: backlog: 5, done: 12, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T202200Z ticket-done E-96p3-done — Closed T-kyt6-order-history cleanly (actual: 8m, tokens: ~14k)
-- 20261125T202200Z diff-checked E-8qpj-diff-checked — Diff check -> pass (changed: 24, off-manifest: 0)
-- 20261125T202106Z step-verified E-hys3-step-verified — Live smoke -> pass (V-9je8-smoke)
-- 20261125T202106Z step-failed E-7xzp-step-failed — Diff check -> fail (changed: 21, off-manifest: 7)
-- 20261125T202040Z step-verified E-vntm-step-verified — Verify AC-all -> pass (V-a3pc-ac-all)
+- 20261125T202739Z ticket-done E-kk66-done — Closed T-6kx7-admin-orders cleanly (actual: 7m, tokens: ~16k)
+- 20261125T202739Z diff-checked E-99tv-diff-checked — Diff check -> pass (changed: 23, off-manifest: 0)
+- 20261125T202738Z step-verified E-jkea-step-verified — Live smoke -> pass (V-2pme-smoke)
+- 20261125T202700Z step-verified E-59af-step-verified — Verify AC-all -> pass (V-ae3w-ac-all)
+- 20261125T202512Z step-failed E-y9sx-step-failed — Verify AC-all -> fail (V-y7dh-ac-all)
 
 ## Open Blockers
 - none

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, ShoppingBag, Sun, User as UserIcon } from 'lucide-react';
+import { AdminOrdersPage } from './components/AdminOrdersPage';
 import { AuthFormPage, ProfilePage } from './components/AuthPages';
 import { CartDrawer } from './components/CartDrawer';
 import { MultiStepCheckout } from './components/MultiStepCheckout';
@@ -55,6 +56,11 @@ function getOrdersFromHash(): boolean {
   return window.location.hash === '#/orders';
 }
 
+function getAdminOrdersFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hash === '#/admin/orders';
+}
+
 function AppContent() {
   const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -83,6 +89,7 @@ function AppContent() {
     getAuthRouteFromHash
   );
   const [isOrdersRoute, setIsOrdersRoute] = useState<boolean>(getOrdersFromHash);
+  const [isAdminOrdersRoute, setIsAdminOrdersRoute] = useState<boolean>(getAdminOrdersFromHash);
 
   useEffect(() => {
     saveGuestCart(cart);
@@ -142,6 +149,7 @@ function AppContent() {
       setConfirmationOrderNumber(getOrderNumberFromHash());
       setAuthRoute(getAuthRouteFromHash());
       setIsOrdersRoute(getOrdersFromHash());
+      setIsAdminOrdersRoute(getAdminOrdersFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -285,6 +293,7 @@ function AppContent() {
     setConfirmationOrderNumber(null);
     setAuthRoute(null);
     setIsOrdersRoute(false);
+    setIsAdminOrdersRoute(false);
   };
 
   const navigateAuth = (route: 'login' | 'signup' | 'profile') => {
@@ -293,6 +302,7 @@ function AppContent() {
     setIsCheckout(false);
     setConfirmationOrderNumber(null);
     setIsOrdersRoute(false);
+    setIsAdminOrdersRoute(false);
     setAuthRoute(route);
   };
 
@@ -302,7 +312,18 @@ function AppContent() {
     setIsCheckout(false);
     setConfirmationOrderNumber(null);
     setAuthRoute(null);
+    setIsAdminOrdersRoute(false);
     setIsOrdersRoute(true);
+  };
+
+  const navigateAdminOrders = () => {
+    window.location.hash = '#/admin/orders';
+    setSelectedSlug(null);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
+    setAuthRoute(null);
+    setIsOrdersRoute(false);
+    setIsAdminOrdersRoute(true);
   };
 
   const handleAuthSuccess = (user: AuthUser) => {
@@ -407,6 +428,15 @@ function AppContent() {
           <div className="header-actions">
             {currentUser ? (
               <div className="header-auth-links">
+                {currentUser.role?.toUpperCase() === 'ADMIN' && (
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={navigateAdminOrders}
+                  >
+                    Admin Orders
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn-link"
@@ -478,6 +508,12 @@ function AppContent() {
             onLoggedOut={handleLoggedOut}
             onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
             onViewOrders={navigateOrders}
+            onBackToShop={backToCatalog}
+          />
+        ) : isAdminOrdersRoute ? (
+          <AdminOrdersPage
+            user={currentUser}
+            onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
             onBackToShop={backToCatalog}
           />
         ) : isOrdersRoute ? (
