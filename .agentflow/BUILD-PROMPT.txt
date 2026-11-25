@@ -6,8 +6,8 @@ CONTEXT HYGIENE (do NOT pollute context):
 - Do NOT read historical questions/, events/, or unrelated docs.
 
 TARGET TICKETS FOR THIS CLEAN SESSION (max 2 before context rotation):
-  - T-9zyj-payment: Stripe payment integration and order confirmation page (.agentflow/tickets/T-9zyj-payment.md)
   - T-f60a-checkout: Multi-step checkout: shipping form, shipping options, order review (.agentflow/tickets/T-f60a-checkout.md)
+  - T-fegr-auth: Customer auth: signup, login, profile, JWT httpOnly cookies, Spring Security (.agentflow/tickets/T-fegr-auth.md)
 
 REPEAT THIS LOOP FOR EACH TICKET ABOVE:
 1. /af-edit-plan + /af-start-ticket -> create/verify manifest (SA1 applies in rapid/balanced for src/+tests), snapshot git baseline, create branch ticket/<id> if using branches.

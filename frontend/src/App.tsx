@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, ShoppingBag, Sun } from 'lucide-react';
 import { CartDrawer } from './components/CartDrawer';
+import { OrderConfirmationPage } from './components/OrderConfirmationPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { StorefrontHomepage, type HealthResponse } from './components/StorefrontHomepage';
+import { StripePaymentForm, type OrderConfirmationData } from './components/StripePaymentForm';
 import { MOCK_PRODUCTS } from './data/mockProducts';
 import {
   computeCartTotals,
@@ -24,6 +26,17 @@ function getSlugFromHash(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+function getCheckoutFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hash === '#/checkout';
+}
+
+function getOrderNumberFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.hash.match(/^#\/order-confirmation\/([^/]+)$/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 function AppContent() {
   const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -32,6 +45,13 @@ function AppContent() {
 
   const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(getSlugFromHash);
+  const [isCheckout, setIsCheckout] = useState<boolean>(getCheckoutFromHash);
+  const [confirmationOrderNumber, setConfirmationOrderNumber] = useState<string | null>(
+    getOrderNumberFromHash
+  );
+  const [confirmedOrder, setConfirmedOrder] = useState<OrderConfirmationData | null>(null);
+  const [confirmationLoading, setConfirmationLoading] = useState<boolean>(false);
+  const [confirmationError, setConfirmationError] = useState<string | null>(null);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [pdpLoading, setPdpLoading] = useState<boolean>(false);
   const [pdpError, setPdpError] = useState<string | null>(null);
@@ -79,10 +99,41 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => setSelectedSlug(getSlugFromHash());
+    const onHashChange = () => {
+      setSelectedSlug(getSlugFromHash());
+      setIsCheckout(getCheckoutFromHash());
+      setConfirmationOrderNumber(getOrderNumberFromHash());
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  useEffect(() => {
+    if (!confirmationOrderNumber) return;
+    if (confirmedOrder && confirmedOrder.orderNumber === confirmationOrderNumber) return;
+    let cancelled = false;
+    setConfirmationLoading(true);
+    setConfirmationError(null);
+    fetch(`/api/orders/${encodeURIComponent(confirmationOrderNumber)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Order confirmation not found');
+        return res.json() as Promise<OrderConfirmationData>;
+      })
+      .then((data) => {
+        if (!cancelled) setConfirmedOrder(data);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setConfirmationError(err instanceof Error ? err.message : 'Unable to load order');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setConfirmationLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [confirmationOrderNumber, confirmedOrder]);
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -167,11 +218,32 @@ function AppContent() {
   const openProduct = (slug: string) => {
     window.location.hash = `#/products/${encodeURIComponent(slug)}`;
     setSelectedSlug(slug);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
+  };
+
+  const openCheckout = () => {
+    window.location.hash = '#/checkout';
+    setIsCheckout(true);
+    setSelectedSlug(null);
+    setConfirmationOrderNumber(null);
+  };
+
+  const handlePaymentSuccess = (order: OrderConfirmationData) => {
+    setConfirmedOrder(order);
+    setCart([]);
+    setPromoCode(null);
+    syncIfLoggedIn([], null);
+    window.location.hash = `#/order-confirmation/${encodeURIComponent(order.orderNumber)}`;
+    setIsCheckout(false);
+    setConfirmationOrderNumber(order.orderNumber);
   };
 
   const backToCatalog = () => {
     window.location.hash = '';
     setSelectedSlug(null);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
   };
 
   const syncIfLoggedIn = (nextItems: CartItem[], nextPromo: string | null) => {
@@ -286,7 +358,21 @@ function AppContent() {
       </header>
 
       <main className="main-content">
-        {selectedSlug ? (
+        {confirmationOrderNumber ? (
+          <OrderConfirmationPage
+            order={confirmedOrder}
+            loading={confirmationLoading}
+            error={confirmationError}
+            onContinueShopping={backToCatalog}
+          />
+        ) : isCheckout ? (
+          <StripePaymentForm
+            items={cart}
+            promoCode={promoCode}
+            onPaymentSuccess={handlePaymentSuccess}
+            onBackToShop={backToCatalog}
+          />
+        ) : selectedSlug ? (
           <ProductDetailPage
             product={activeProduct}
             loading={pdpLoading}
@@ -325,6 +411,7 @@ function AppContent() {
         onApplyPromo={handleApplyPromo}
         onRemovePromo={handleRemovePromo}
         onContinueShopping={backToCatalog}
+        onProceedToCheckout={openCheckout}
       />
     </div>
   );

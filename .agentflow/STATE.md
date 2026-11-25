@@ -18,17 +18,17 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T193700Z-T-qqsn-search-sort-ticket-done-E-qqsn-done
+built_from: 20261125T194300Z-T-9zyj-payment-ticket-done-E-9zyj-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-9zyj-payment, T-f60a-checkout, T-fegr-auth
-- counts: backlog: 10, done: 7, cancelled: 0
+- next-ready: T-6kx7-admin-orders, T-8tth-states-polish, T-f60a-checkout, T-fegr-auth
+- counts: backlog: 9, done: 8, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T193700Z ticket-done E-qqsn-done — Closed T-qqsn-search-sort cleanly (actual: 6m, tokens: ~10k)
+- 20261125T194300Z ticket-done E-9zyj-done — Closed T-9zyj-payment cleanly (actual: 6m, tokens: ~14k)
 - 20261125T193034Z diff-checked E-s6h3-diff-checked — Diff check -> pass (changed: 28, off-manifest: 0)
 - 20261125T192936Z step-verified E-sn1f-step-verified — Verify AC-all -> pass (V-5fm5-ac-all)
 - 20261125T192936Z step-failed E-ryv8-step-failed — Diff check -> fail (changed: 25, off-manifest: 1)

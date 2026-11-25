@@ -15,6 +15,7 @@ interface CartDrawerProps {
   onApplyPromo: (code: string) => { ok: boolean; error?: string };
   onRemovePromo: () => void;
   onContinueShopping: () => void;
+  onProceedToCheckout?: () => void;
 }
 
 export function CartDrawer({
@@ -29,6 +30,7 @@ export function CartDrawer({
   onApplyPromo,
   onRemovePromo,
   onContinueShopping,
+  onProceedToCheckout,
 }: CartDrawerProps) {
   const [promoInput, setPromoInput] = useState('');
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -255,9 +257,14 @@ export function CartDrawer({
             <button
               type="button"
               className="btn-primary cart-checkout-btn"
-              onClick={() =>
-                setCheckoutNotice('Checkout flow will open here once checkout is enabled.')
-              }
+              onClick={() => {
+                if (onProceedToCheckout) {
+                  onClose();
+                  onProceedToCheckout();
+                } else {
+                  setCheckoutNotice('Checkout flow will open here once checkout is enabled.');
+                }
+              }}
             >
               Proceed to Checkout
             </button>
