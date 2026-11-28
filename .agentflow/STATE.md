@@ -10,7 +10,7 @@
 - End replies with the footer.
 
 ## Status
-phase: discovery
+phase: release
 edit_lock: locked
 tier: 0
 active_ticket: none
@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261125T182739Z-T-wbd8-a11y-ticket-created-E-377h-ticket-created
+built_from: 20261128T183711Z-none-gate-advanced-E-g53s-gate-advanced
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-079s-scaffolding, T-1f2w-pdp, T-219m-cart, T-36pq-homepage, T-6kx7-admin-orders
-- counts: backlog: 17, done: 0, cancelled: 0
+- next-ready: none
+- counts: backlog: 0, done: 17, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261125T182739Z ticket-created E-377h-ticket-created — Created ticket T-wbd8-a11y: Accessibility audit and fixes: keyboard nav, ARIA, contrast
-- 20261125T182739Z ticket-created E-98gj-ticket-created — Created ticket T-tjc2-admin-products: Admin dashboard: product CRUD and inventory management
-- 20261125T182739Z ticket-created E-2tay-ticket-created — Created ticket T-s34e-seo: SEO meta tags and semantic HTML across all pages
-- 20261125T182739Z ticket-created E-wepg-ticket-created — Created ticket T-rjh2-e2e-verify: End-to-end verification: full build, test suite, live smoke check
-- 20261125T182739Z ticket-created E-fkn4-ticket-created — Created ticket T-qqsn-search-sort: Product search and sort with debounced input
+- 20261128T183711Z gate-advanced E-g53s-gate-advanced — Gurunath Jadhav approved phase advance to release
+- 20261128T183328Z gate-advanced E-1nhm-gate-advanced — Gurunath Jadhav approved phase advance to review
+- 20261128T183231Z gate-advanced E-y7kj-gate-advanced — Gurunath Jadhav approved phase advance to verification
+-  regression-passed E-reg1-passed — 20261128T181800Z-regression-passed-V-reg1.md
+-  ticket-done E-s34e-done — Closed T-s34e-seo cleanly (actual: 6m, tokens: ~12k)
 
 ## Open Blockers
 - none
@@ -41,4 +41,4 @@ built_from: 20261125T182739Z-T-wbd8-a11y-ticket-created-E-377h-ticket-created
 - none
 
 ## Next Action
-/af-edit-plan
+/af-next

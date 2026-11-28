@@ -3,9 +3,9 @@
 
 ## Project Snapshot
 - **Project:** TEST-ADM-APP — Full-stack modern E-Commerce web application with storefront, checkout, auth, and admin dashboard (GitHub: @Gurunath Jadhav)
-- **Mode (strictness):** `balanced` · **Phase:** `discovery` · **Profile:** `web-app`
+- **Mode (strictness):** `balanced` · **Phase:** `implementation` · **Profile:** `web-app`
 - **Stack:** <to-be-determined-during-discovery> · **Conventions:** <to-be-determined-during-discovery>
-- **Progress:** 0/17 tickets done, 17 remaining
+- **Progress:** 17/17 tickets done, 0 remaining
 
 ## Approved Requirements (20)
 - `REQ-04d7-order-history-for-authenticated-users` [must/baselined] Order history for authenticated users
@@ -39,24 +39,8 @@
 ## Environment & Verification Commands
 - **ENV-c49z-runtime:** OS=Windows Node=v22.12.0 Python=Python 3.13.9 PkgMgr=unknown
 
-## Ordered Build Queue (17 remaining)
-1. `T-079s-scaffolding` [MVP-1 | M | backlog] — Project scaffolding: monorepo, React Vite frontend, Spring Boot backend, MySQL config (`.agentflow/tickets/T-079s-scaffolding.md`)
-2. `T-1f2w-pdp` [MVP-1 | M | backlog] — Product detail page: gallery, variants, stock, reviews preview, add-to-cart (`.agentflow/tickets/T-1f2w-pdp.md`)
-3. `T-219m-cart` [MVP-1 | M | backlog] — Shopping cart: drawer, quantity controls, promo code, persistent state (`.agentflow/tickets/T-219m-cart.md`)
-4. `T-36pq-homepage` [MVP-1 | M | backlog] — Storefront homepage: hero banner, featured collections, category navigation (`.agentflow/tickets/T-36pq-homepage.md`)
-5. `T-aywj-db-schema-seed` [MVP-1 | M | backlog] — Database schema: JPA entities, repositories, seed data for fashion products (`.agentflow/tickets/T-aywj-db-schema-seed.md`)
-6. `T-dhn1-design-system` [MVP-1 | M | backlog] — Design system: Tailwind config, design tokens, reusable UI components, dark/light theme (`.agentflow/tickets/T-dhn1-design-system.md`)
-7. `T-qqsn-search-sort` [MVP-1 | S | backlog] — Product search and sort with debounced input (`.agentflow/tickets/T-qqsn-search-sort.md`)
-8. `T-9zyj-payment` [MVP-2 | M | backlog] — Stripe payment integration and order confirmation page (`.agentflow/tickets/T-9zyj-payment.md`)
-9. `T-f60a-checkout` [MVP-2 | M | backlog] — Multi-step checkout: shipping form, shipping options, order review (`.agentflow/tickets/T-f60a-checkout.md`)
-10. `T-fegr-auth` [MVP-2 | M | backlog] — Customer auth: signup, login, profile, JWT httpOnly cookies, Spring Security (`.agentflow/tickets/T-fegr-auth.md`)
-11. `T-kyt6-order-history` [MVP-2 | S | backlog] — Order history page for authenticated users (`.agentflow/tickets/T-kyt6-order-history.md`)
-12. `T-6kx7-admin-orders` [MVP-3 | M | backlog] — Admin dashboard: order management and status updates (`.agentflow/tickets/T-6kx7-admin-orders.md`)
-13. `T-8tth-states-polish` [MVP-3 | S | backlog] — Empty, loading, and error states across all views (`.agentflow/tickets/T-8tth-states-polish.md`)
-14. `T-rjh2-e2e-verify` [MVP-3 | S | backlog] — End-to-end verification: full build, test suite, live smoke check (`.agentflow/tickets/T-rjh2-e2e-verify.md`)
-15. `T-tjc2-admin-products` [MVP-3 | M | backlog] — Admin dashboard: product CRUD and inventory management (`.agentflow/tickets/T-tjc2-admin-products.md`)
-16. `T-wbd8-a11y` [MVP-3 | S | backlog] — Accessibility audit and fixes: keyboard nav, ARIA, contrast (`.agentflow/tickets/T-wbd8-a11y.md`)
-17. `T-s34e-seo` [MVP-3 | S | backlog] — SEO meta tags and semantic HTML across all pages (`.agentflow/tickets/T-s34e-seo.md`)
+## Ordered Build Queue (0 remaining)
+- All planned tickets are done! Run `/af-regression` and `/af-release-check`.
 
 ## Fresh-Session Execution Rules (Anti-Context-Pollution)
 1. **Read ONLY:** `.agentflow/STATE.md`, `.agentflow/BUILD-BRIEF.md`, and the **1 active ticket file** + `.agentflow/skills/frontend-and-ui-craft/SKILL.md`. Never bulk-read old `questions/` or `events/`.
