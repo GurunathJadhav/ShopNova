@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpDown, RefreshCw, Search, ShoppingBag, X } from 'lucide-react';
+import { ArrowRight, ArrowUpDown, RefreshCw, Search, SearchX, ShoppingBag, X } from 'lucide-react';
 import type { Product } from '../types/product';
+import { CatalogSkeletonGrid, EmptyState, ErrorState } from './ui/StateFeedback';
 
 export type SortOption = 'featured' | 'newest' | 'price-asc' | 'price-desc';
 
@@ -44,6 +45,9 @@ const FEATURED_COLLECTIONS: FeaturedCollection[] = [
 
 interface StorefrontHomepageProps {
   products: Product[];
+  productsLoading?: boolean;
+  productsError?: string | null;
+  onRetryProducts?: () => void;
   health: HealthResponse | null;
   healthLoading: boolean;
   healthError: string | null;
@@ -53,6 +57,9 @@ interface StorefrontHomepageProps {
 
 export function StorefrontHomepage({
   products,
+  productsLoading = false,
+  productsError = null,
+  onRetryProducts,
   health,
   healthLoading,
   healthError,
@@ -293,24 +300,28 @@ export function StorefrontHomepage({
           })}
         </nav>
 
-        {filteredProducts.length === 0 ? (
-          <div className="catalog-empty" data-testid="catalog-empty">
-            <p className="catalog-empty-title">
-              {debouncedQuery
+        {productsLoading ? (
+          <CatalogSkeletonGrid count={3} />
+        ) : productsError && products.length === 0 ? (
+          <ErrorState
+            title="Couldn't load products"
+            message={productsError}
+            onRetry={onRetryProducts}
+            testId="catalog-error"
+          />
+        ) : filteredProducts.length === 0 ? (
+          <EmptyState
+            icon={<SearchX size={24} />}
+            title={
+              debouncedQuery
                 ? `No products match "${debouncedQuery}"${selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}.`
-                : `No pieces found in ${selectedCategory}.`}
-            </p>
-            <p className="catalog-empty-hint">
-              Try adjusting your search or clearing filters to explore all pieces.
-            </p>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleClearFilters}
-            >
-              Clear Filters
-            </button>
-          </div>
+                : `No pieces found in ${selectedCategory}.`
+            }
+            description="Try adjusting your search or clearing filters to explore all pieces."
+            actionLabel="Clear Filters"
+            onAction={handleClearFilters}
+            testId="catalog-empty"
+          />
         ) : (
           <div className="grid-3">
             {filteredProducts.map((product) => (

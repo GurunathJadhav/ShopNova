@@ -1,10 +1,12 @@
 import { CheckCircle2, MapPin, PackageCheck, Truck } from 'lucide-react';
 import type { OrderConfirmationData } from './StripePaymentForm';
+import { ConfirmationSkeleton, ErrorState } from './ui/StateFeedback';
 
 interface OrderConfirmationPageProps {
   order: OrderConfirmationData | null;
   loading?: boolean;
   error?: string | null;
+  onRetry?: () => void;
   onContinueShopping: () => void;
 }
 
@@ -12,14 +14,13 @@ export function OrderConfirmationPage({
   order,
   loading = false,
   error = null,
+  onRetry,
   onContinueShopping,
 }: OrderConfirmationPageProps) {
   if (loading) {
     return (
       <div className="container confirmation-page">
-        <div className="confirmation-card" role="status">
-          <p className="status-meta">Loading your order confirmation...</p>
-        </div>
+        <ConfirmationSkeleton />
       </div>
     );
   }
@@ -27,15 +28,14 @@ export function OrderConfirmationPage({
   if (error || !order) {
     return (
       <div className="container confirmation-page">
-        <div className="catalog-empty" role="alert">
-          <p className="catalog-empty-title">{error ?? 'Order confirmation not found.'}</p>
-          <p className="catalog-empty-hint">
-            Return to the storefront to continue browsing our collection.
-          </p>
-          <button type="button" className="btn-primary" onClick={onContinueShopping}>
-            Continue Shopping
-          </button>
-        </div>
+        <ErrorState
+          title="Unable to load order confirmation"
+          message={error ?? 'Order confirmation not found.'}
+          onRetry={onRetry}
+          secondaryLabel="Continue Shopping"
+          onSecondary={onContinueShopping}
+          testId="confirmation-error"
+        />
       </div>
     );
   }

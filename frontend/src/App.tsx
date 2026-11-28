@@ -68,6 +68,8 @@ function AppContent() {
   const [error, setError] = useState<string | null>(null);
 
   const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+  const [productsLoading, setProductsLoading] = useState<boolean>(false);
+  const [productsError, setProductsError] = useState<string | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(getSlugFromHash);
   const [isCheckout, setIsCheckout] = useState<boolean>(getCheckoutFromHash);
   const [confirmationOrderNumber, setConfirmationOrderNumber] = useState<string | null>(
@@ -155,32 +157,26 @@ function AppContent() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  const fetchConfirmation = useCallback(async (orderNumber: string) => {
+    setConfirmationLoading(true);
+    setConfirmationError(null);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderNumber)}`);
+      if (!res.ok) throw new Error('Order confirmation not found');
+      const data = (await res.json()) as OrderConfirmationData;
+      setConfirmedOrder(data);
+    } catch (err) {
+      setConfirmationError(err instanceof Error ? err.message : 'Unable to load order');
+    } finally {
+      setConfirmationLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!confirmationOrderNumber) return;
     if (confirmedOrder && confirmedOrder.orderNumber === confirmationOrderNumber) return;
-    let cancelled = false;
-    setConfirmationLoading(true);
-    setConfirmationError(null);
-    fetch(`/api/orders/${encodeURIComponent(confirmationOrderNumber)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Order confirmation not found');
-        return res.json() as Promise<OrderConfirmationData>;
-      })
-      .then((data) => {
-        if (!cancelled) setConfirmedOrder(data);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setConfirmationError(err instanceof Error ? err.message : 'Unable to load order');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setConfirmationLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [confirmationOrderNumber, confirmedOrder]);
+    void fetchConfirmation(confirmationOrderNumber);
+  }, [confirmationOrderNumber, confirmedOrder, fetchConfirmation]);
 
   const fetchHealth = useCallback(async () => {
     setLoading(true);
@@ -204,22 +200,27 @@ function AppContent() {
     void fetchHealth();
   }, [fetchHealth]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/products')
-      .then((res) => (res.ok ? (res.json() as Promise<Product[]>) : null))
-      .then((data) => {
-        if (!cancelled && Array.isArray(data) && data.length > 0) {
+  const fetchProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError(null);
+    try {
+      const res = await fetch('/api/products');
+      if (res.ok) {
+        const data = (await res.json()) as Product[];
+        if (Array.isArray(data) && data.length > 0) {
           setProducts(data);
         }
-      })
-      .catch(() => {
-        // Keep fallback catalog when backend is offline in unit tests
-      });
-    return () => {
-      cancelled = true;
-    };
+      }
+    } catch {
+      // Keep fallback catalog when backend is offline in unit tests
+    } finally {
+      setProductsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void fetchProducts();
+  }, [fetchProducts]);
 
   const loadProductDetail = useCallback(
     async (slug: string) => {
@@ -527,6 +528,7 @@ function AppContent() {
             order={confirmedOrder}
             loading={confirmationLoading}
             error={confirmationError}
+            onRetry={() => void fetchConfirmation(confirmationOrderNumber)}
             onContinueShopping={backToCatalog}
           />
         ) : isCheckout ? (
@@ -548,6 +550,9 @@ function AppContent() {
         ) : (
           <StorefrontHomepage
             products={products}
+            productsLoading={productsLoading}
+            productsError={productsError}
+            onRetryProducts={() => void fetchProducts()}
             health={health}
             healthLoading={loading}
             healthError={error}
