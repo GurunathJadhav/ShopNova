@@ -93,7 +93,7 @@ export function validatePromoCode(
   if (rule.minSubtotal && subtotal < rule.minSubtotal) {
     return {
       ok: false,
-      error: `Minimum $${rule.minSubtotal.toFixed(2)} subtotal required for ${code}.`,
+      error: `Minimum ₹${rule.minSubtotal.toFixed(2)} subtotal required for ${code}.`,
     };
   }
   return {

@@ -39,7 +39,7 @@ describe('ProductDetailPage & Catalog Navigation', () => {
     });
 
     expect(screen.getByRole('list', { name: /Product thumbnails/i })).toBeInTheDocument();
-    expect(screen.getByTestId('pdp-price')).toHaveTextContent('$280.00');
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('₹280.00');
     expect(screen.getByTestId('stock-badge')).toHaveTextContent('In Stock');
     expect(screen.getByText(/Double-faced Italian merino wool overcoat/i)).toBeInTheDocument();
 
@@ -58,11 +58,11 @@ describe('ProductDetailPage & Catalog Navigation', () => {
       />
     );
 
-    expect(screen.getByTestId('pdp-price')).toHaveTextContent('$280.00');
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('₹280.00');
     expect(screen.getByTestId('stock-badge')).toHaveTextContent('In Stock');
 
     fireEvent.click(screen.getByRole('radio', { name: /Color Oatmeal/i }));
-    expect(screen.getByTestId('pdp-price')).toHaveTextContent('$290.00');
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('₹290.00');
     const mainImg = screen.getByAltText(/Tailored Merino Overcoat main view/i) as HTMLImageElement;
     expect(decodeURIComponent(mainImg.src)).toContain('OATMEAL');
 
@@ -71,7 +71,7 @@ describe('ProductDetailPage & Catalog Navigation', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: /Color Charcoal/i }));
     fireEvent.click(screen.getByRole('radio', { name: 'L' }));
-    expect(screen.getByTestId('pdp-price')).toHaveTextContent('$295.00');
+    expect(screen.getByTestId('pdp-price')).toHaveTextContent('₹295.00');
     expect(screen.getByTestId('stock-badge')).toHaveTextContent('Out of Stock');
     expect(screen.getByRole('button', { name: /Out of Stock/i })).toBeDisabled();
   });

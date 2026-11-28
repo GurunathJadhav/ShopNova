@@ -112,14 +112,14 @@ describe('MultiStepCheckout (T-f60a-checkout)', () => {
     expect(standardCard).toHaveTextContent(/Estimated delivery:/i);
 
     expect(expressCard).toHaveTextContent(/Express Shipping/i);
-    expect(expressCard).toHaveTextContent(/\$15\.00/);
+    expect(expressCard).toHaveTextContent(/₹15\.00/);
     expect(expressCard).toHaveTextContent(/Estimated delivery:/i);
 
-    expect(screen.getByTestId('checkout-total')).toHaveTextContent('$290.00');
+    expect(screen.getByTestId('checkout-total')).toHaveTextContent('₹290.00');
 
     fireEvent.click(screen.getByLabelText(/Express Shipping/i));
-    expect(screen.getByTestId('checkout-shipping-cost')).toHaveTextContent('$15.00');
-    expect(screen.getByTestId('checkout-total')).toHaveTextContent('$305.00');
+    expect(screen.getByTestId('checkout-shipping-cost')).toHaveTextContent('₹15.00');
+    expect(screen.getByTestId('checkout-total')).toHaveTextContent('₹305.00');
   });
 
   it('Criterion 3: displays full order summary with items, shipping, and total on review step before payment', () => {
@@ -143,13 +143,13 @@ describe('MultiStepCheckout (T-f60a-checkout)', () => {
       '123 Mercer St, New York, NY 10012'
     );
     expect(screen.getByTestId('review-shipping-method')).toHaveTextContent('Express Shipping');
-    expect(screen.getByTestId('review-shipping-method')).toHaveTextContent('$15.00');
+    expect(screen.getByTestId('review-shipping-method')).toHaveTextContent('₹15.00');
     expect(screen.getByTestId('review-items-list')).toHaveTextContent('Tailored Merino Overcoat');
-    expect(screen.getByTestId('checkout-total')).toHaveTextContent('$305.00');
+    expect(screen.getByTestId('checkout-total')).toHaveTextContent('₹305.00');
 
     // Proceed to Stripe payment step with carried-over total and address
     fireEvent.click(screen.getByRole('button', { name: /Continue to Payment/i }));
     expect(screen.getByTestId('stripe-elements-form')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Pay \$305\.00/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /(Proceed to Stripe \(₹305\.00\)|Pay ₹305\.00)/i })).toBeInTheDocument();
   });
 });

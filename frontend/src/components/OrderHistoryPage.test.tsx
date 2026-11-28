@@ -63,14 +63,14 @@ describe('OrderHistoryPage', () => {
     });
 
     expect(screen.getByText('SHIPPED')).toBeTruthy();
-    expect(screen.getByText('$290.00')).toBeTruthy();
+    expect(screen.getByText('₹290.00')).toBeTruthy();
     expect(screen.getByText(/Nov 25, 2026/i)).toBeTruthy();
 
     fireEvent.click(screen.getByTestId('order-card-ORD-ABC12345'));
 
     expect(screen.getByTestId('order-detail-view')).toBeTruthy();
     expect(screen.getByText('Tailored Merino Overcoat')).toBeTruthy();
-    expect(screen.getByText(/Qty: 1 × \$290\.00/i)).toBeTruthy();
+    expect(screen.getByText(/Qty: 1 × ₹290\.00/i)).toBeTruthy();
     expect(screen.getByText('450 Sutter St, San Francisco, CA 94108')).toBeTruthy();
     expect(screen.getByTestId('order-status-timeline')).toBeTruthy();
     expect(screen.getByText('Order Placed')).toBeTruthy();

@@ -270,11 +270,11 @@ export function AdminOrdersPage({ user, onNavigateAuth, onBackToShop }: AdminOrd
                       <p className="orders-item-name">{item.productName}</p>
                       <p className="orders-item-meta">
                         {item.variantInfo ? `${item.variantInfo} · ` : ''}
-                        Qty: {item.quantity} × ${item.unitPrice.toFixed(2)}
+                        Qty: {item.quantity} × ₹{item.unitPrice.toFixed(2)}
                       </p>
                     </div>
                     <span className="orders-item-total">
-                      ${(item.unitPrice * item.quantity).toFixed(2)}
+                      ₹{(item.unitPrice * item.quantity).toFixed(2)}
                     </span>
                   </div>
                 ))}
@@ -297,25 +297,25 @@ export function AdminOrdersPage({ user, onNavigateAuth, onBackToShop }: AdminOrd
                 <div className="orders-totals-list">
                   <div className="orders-total-row">
                     <span>Subtotal</span>
-                    <span>${selectedOrder.subtotal.toFixed(2)}</span>
+                    <span>₹{selectedOrder.subtotal.toFixed(2)}</span>
                   </div>
                   <div className="orders-total-row">
                     <span>Shipping</span>
                     <span>
                       {selectedOrder.shippingCost === 0
                         ? 'Free'
-                        : `$${selectedOrder.shippingCost.toFixed(2)}`}
+                        : `₹${selectedOrder.shippingCost.toFixed(2)}`}
                     </span>
                   </div>
                   {selectedOrder.discountAmount > 0 && (
                     <div className="orders-total-row is-discount">
                       <span>Discount</span>
-                      <span>-${selectedOrder.discountAmount.toFixed(2)}</span>
+                      <span>-₹{selectedOrder.discountAmount.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="orders-total-row is-grand">
                     <span>Total</span>
-                    <span>${selectedOrder.totalAmount.toFixed(2)}</span>
+                    <span>₹{selectedOrder.totalAmount.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
@@ -434,7 +434,7 @@ export function AdminOrdersPage({ user, onNavigateAuth, onBackToShop }: AdminOrd
                     </div>
                   </div>
                   <div className="orders-card-right">
-                    <span className="orders-card-total">${order.totalAmount.toFixed(2)}</span>
+                    <span className="orders-card-total">₹{order.totalAmount.toFixed(2)}</span>
                     <span className="orders-card-cta">Manage →</span>
                   </div>
                 </button>

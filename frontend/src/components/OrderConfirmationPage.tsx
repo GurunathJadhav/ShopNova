@@ -99,7 +99,7 @@ export function OrderConfirmationPage({
                   </p>
                 </div>
                 <span className="checkout-summary-price">
-                  ${(item.unitPrice * item.quantity).toFixed(2)}
+                  ₹{(item.unitPrice * item.quantity).toFixed(2)}
                 </span>
               </li>
             ))}
@@ -109,21 +109,21 @@ export function OrderConfirmationPage({
         <div className="cart-summary">
           <div className="cart-summary-row">
             <span>Subtotal</span>
-            <span>${order.subtotal.toFixed(2)}</span>
+            <span>₹{order.subtotal.toFixed(2)}</span>
           </div>
           {order.discountAmount > 0 && (
             <div className="cart-summary-row is-discount">
               <span>Discount</span>
-              <span>-${order.discountAmount.toFixed(2)}</span>
+              <span>-₹{order.discountAmount.toFixed(2)}</span>
             </div>
           )}
           <div className="cart-summary-row">
             <span>Shipping</span>
-            <span>{order.shippingCost === 0 ? 'Free' : `$${order.shippingCost.toFixed(2)}`}</span>
+            <span>{order.shippingCost === 0 ? 'Free' : `₹${order.shippingCost.toFixed(2)}`}</span>
           </div>
           <div className="cart-summary-row is-total">
             <span>Payment Total</span>
-            <span data-testid="confirmation-total">${order.totalAmount.toFixed(2)}</span>
+            <span data-testid="confirmation-total">₹{order.totalAmount.toFixed(2)}</span>
           </div>
         </div>
 

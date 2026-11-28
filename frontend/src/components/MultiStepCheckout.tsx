@@ -449,7 +449,7 @@ export function MultiStepCheckout({
                       <div className="shipping-option-top">
                         <span className="shipping-option-title">{option.label}</span>
                         <span className="shipping-option-price">
-                          {option.price === 0 ? 'Free' : `$${option.price.toFixed(2)}`}
+                          {option.price === 0 ? 'Free' : `₹${option.price.toFixed(2)}`}
                         </span>
                       </div>
                       <p className="shipping-option-desc">{option.description}</p>
@@ -529,7 +529,7 @@ export function MultiStepCheckout({
                   {activeShippingOption.label} (
                   {activeShippingOption.price === 0
                     ? 'Free'
-                    : `$${activeShippingOption.price.toFixed(2)}`}
+                    : `₹${activeShippingOption.price.toFixed(2)}`}
                   )
                 </p>
                 <p className="review-info-secondary">
@@ -550,7 +550,7 @@ export function MultiStepCheckout({
                       </p>
                     </div>
                     <span className="checkout-summary-price">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      ₹{(item.price * item.quantity).toFixed(2)}
                     </span>
                   </li>
                 ))}
@@ -590,7 +590,7 @@ export function MultiStepCheckout({
                   </p>
                 </div>
                 <span className="checkout-summary-price">
-                  ${(item.price * item.quantity).toFixed(2)}
+                  ₹{(item.price * item.quantity).toFixed(2)}
                 </span>
               </li>
             ))}
@@ -599,23 +599,23 @@ export function MultiStepCheckout({
           <div className="cart-summary">
             <div className="cart-summary-row">
               <span>Subtotal</span>
-              <span>${subtotal.toFixed(2)}</span>
+              <span>₹{subtotal.toFixed(2)}</span>
             </div>
             {discountAmount > 0 && (
               <div className="cart-summary-row is-discount">
                 <span>Discount ({appliedPromo?.code})</span>
-                <span>-${discountAmount.toFixed(2)}</span>
+                <span>-₹{discountAmount.toFixed(2)}</span>
               </div>
             )}
             <div className="cart-summary-row">
               <span>Shipping ({activeShippingOption.label})</span>
               <span data-testid="checkout-shipping-cost">
-                {shippingCost === 0 ? 'Free' : `$${shippingCost.toFixed(2)}`}
+                {shippingCost === 0 ? 'Free' : `₹${shippingCost.toFixed(2)}`}
               </span>
             </div>
             <div className="cart-summary-row is-total">
               <span>Total</span>
-              <span data-testid="checkout-total">${grandTotal.toFixed(2)}</span>
+              <span data-testid="checkout-total">₹{grandTotal.toFixed(2)}</span>
             </div>
           </div>
         </aside>

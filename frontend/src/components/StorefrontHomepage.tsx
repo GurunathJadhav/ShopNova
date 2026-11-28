@@ -197,7 +197,11 @@ export function StorefrontHomepage({
         </aside>
       </section>
 
-      <section className="collections-section" aria-labelledby="featured-collections-heading">
+      <section
+        id="new-arrivals"
+        className="collections-section"
+        aria-labelledby="featured-collections-heading"
+      >
         <div className="catalog-header">
           <h2 id="featured-collections-heading">Featured Collections</h2>
           <span className="status-meta">{FEATURED_COLLECTIONS.length} curated edits</span>
@@ -337,13 +341,28 @@ export function StorefrontHomepage({
                   <div className="product-card-body">
                     <span className="eyebrow">{product.category}</span>
                     <h3>{product.name}</h3>
-                    <span className="product-card-price">${product.basePrice.toFixed(2)}</span>
+                    <span className="product-card-price">₹{product.basePrice.toFixed(2)}</span>
                   </div>
                 </button>
               </article>
             ))}
           </div>
         )}
+      </section>
+
+      <section id="about" className="collections-section" aria-labelledby="about-heading">
+        <div className="catalog-header">
+          <h2 id="about-heading">About ATELIER</h2>
+          <span className="status-meta">Modern wardrobe essentials</span>
+        </div>
+        <div className="checkout-card">
+          <p className="status-meta">
+            ATELIER designs small-batch outerwear, tailored trousers, fine knitwear, and
+            everyday leather goods crafted from European flax linen, Italian merino wool, and
+            vegetable-tanned hides. Every piece is made for longevity, clean proportions, and
+            effortless layering across seasons.
+          </p>
+        </div>
       </section>
     </div>
   );

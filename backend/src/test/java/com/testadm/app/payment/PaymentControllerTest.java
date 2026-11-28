@@ -22,7 +22,8 @@ import org.springframework.test.web.servlet.MvcResult;
             "spring.datasource.driver-class-name=org.h2.Driver",
             "spring.datasource.username=sa",
             "spring.datasource.password=",
-            "spring.jpa.hibernate.ddl-auto=create-drop"
+            "spring.jpa.hibernate.ddl-auto=validate",
+            "stripe.secret-key="
         })
 @AutoConfigureMockMvc
 class PaymentControllerTest {
@@ -88,6 +89,54 @@ class PaymentControllerTest {
         String orderNumber = json.get("orderNumber").asText();
 
         mockMvc.perform(get("/api/orders/" + orderNumber))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderNumber").value(orderNumber))
+                .andExpect(jsonPath("$.status").value("PAID"));
+    }
+
+    @Test
+    void createAndVerifyCheckoutSessionMarksOrderPaid() throws Exception {
+        String payload =
+                """
+                {
+                  "customerEmail": "inr@example.com",
+                  "shippingAddress": "12 MG Road, Bengaluru 560001",
+                  "shippingMethod": "standard",
+                  "subtotal": 280.00,
+                  "shippingCost": 0.00,
+                  "discountAmount": 0.00,
+                  "totalAmount": 280.00,
+                  "successUrl": "http://localhost:5173/",
+                  "cancelUrl": "http://localhost:5173/#/checkout",
+                  "items": [
+                    {
+                      "productName": "Tailored Merino Overcoat",
+                      "variantInfo": "Charcoal / M",
+                      "unitPrice": 280.00,
+                      "quantity": 1
+                    }
+                  ]
+                }
+                """;
+
+        MvcResult created =
+                mockMvc.perform(
+                                post("/api/payments/create-checkout-session")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(payload))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.sessionId").value(startsWith("cs_test_")))
+                        .andExpect(jsonPath("$.orderNumber").value(startsWith("ORD-")))
+                        .andReturn();
+
+        JsonNode json = objectMapper.readTree(created.getResponse().getContentAsString());
+        String sessionId = json.get("sessionId").asText();
+        String orderNumber = json.get("orderNumber").asText();
+
+        mockMvc.perform(
+                        get("/api/payments/verify-session")
+                                .param("sessionId", sessionId)
+                                .param("orderNumber", orderNumber))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.orderNumber").value(orderNumber))
                 .andExpect(jsonPath("$.status").value("PAID"));

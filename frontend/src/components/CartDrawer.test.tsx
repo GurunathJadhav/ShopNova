@@ -55,7 +55,7 @@ describe('Shopping Cart Drawer & Persistence (T-219m-cart)', () => {
     expect(screen.getByRole('dialog', { name: /Shopping Bag \(2\)/i })).toBeInTheDocument();
     expect(screen.getByText(/Oatmeal · Size S/i)).toBeInTheDocument();
     expect(screen.getByTestId('cart-qty-var-mc-oatmeal-s')).toHaveTextContent('2');
-    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('$580.00');
+    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('₹580.00');
     expect(screen.getByRole('button', { name: /Shopping cart: 2 items/i })).toBeInTheDocument();
   });
 
@@ -80,13 +80,13 @@ describe('Shopping Cart Drawer & Persistence (T-219m-cart)', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /Shopping cart: 1 items/i }));
-    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('$280.00');
+    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('₹280.00');
 
     fireEvent.click(screen.getByRole('button', { name: /Increase quantity of Tailored Merino Overcoat/i }));
-    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('$560.00');
+    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('₹560.00');
 
     fireEvent.click(screen.getByRole('button', { name: /Decrease quantity of Tailored Merino Overcoat/i }));
-    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('$280.00');
+    expect(screen.getByTestId('cart-subtotal')).toHaveTextContent('₹280.00');
 
     fireEvent.click(screen.getByRole('button', { name: /Remove Tailored Merino Overcoat/i }));
     expect(screen.getByTestId('cart-empty-state')).toBeInTheDocument();
@@ -174,13 +174,13 @@ describe('Shopping Cart Drawer & Persistence (T-219m-cart)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(/Invalid promo code/i);
-    expect(screen.getByTestId('cart-total')).toHaveTextContent('$200.00');
+    expect(screen.getByTestId('cart-total')).toHaveTextContent('₹200.00');
 
     fireEvent.change(promoInput, { target: { value: 'atelier10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(screen.getByTestId('applied-promo')).toHaveTextContent('ATELIER10');
-    expect(screen.getByTestId('cart-discount')).toHaveTextContent('-$20.00');
-    expect(screen.getByTestId('cart-total')).toHaveTextContent('$180.00');
+    expect(screen.getByTestId('cart-discount')).toHaveTextContent('-₹20.00');
+    expect(screen.getByTestId('cart-total')).toHaveTextContent('₹180.00');
   });
 });

@@ -312,7 +312,7 @@ function AppContent() {
     setConfirmationOrderNumber(null);
   };
 
-  const handlePaymentSuccess = (order: OrderConfirmationData) => {
+  const handlePaymentSuccess = useCallback((order: OrderConfirmationData) => {
     setConfirmedOrder(order);
     setCart([]);
     setPromoCode(null);
@@ -320,7 +320,48 @@ function AppContent() {
     window.location.hash = `#/order-confirmation/${encodeURIComponent(order.orderNumber)}`;
     setIsCheckout(false);
     setConfirmationOrderNumber(order.orderNumber);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const checkoutStatus = params.get('checkout');
+    const sessionId = params.get('session_id');
+    const orderNumber = params.get('order_number');
+    if (checkoutStatus === 'success' && sessionId && orderNumber) {
+      let cancelled = false;
+      setConfirmationLoading(true);
+      setConfirmationError(null);
+      fetch(
+        `/api/payments/verify-session?sessionId=${encodeURIComponent(sessionId)}&orderNumber=${encodeURIComponent(orderNumber)}`
+      )
+        .then(async (res) => {
+          if (!res.ok) {
+            throw new Error('Unable to verify Stripe payment session.');
+          }
+          return (await res.json()) as OrderConfirmationData;
+        })
+        .then((order) => {
+          if (!cancelled) {
+            window.history.replaceState({}, '', `${window.location.pathname}#/order-confirmation/${encodeURIComponent(order.orderNumber)}`);
+            handlePaymentSuccess(order);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setConfirmationError(
+              err instanceof Error ? err.message : 'Unable to verify payment.'
+            );
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setConfirmationLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [handlePaymentSuccess]);
 
   const backToCatalog = () => {
     window.location.hash = '';
@@ -465,19 +506,29 @@ function AppContent() {
             ATELIER
           </a>
           <nav className="nav-links" aria-label="Primary navigation">
-            <a
-              href="#collections"
-              onClick={(e) => {
-                if (selectedSlug) {
+            {(
+              [
+                ['collections', 'Collections'],
+                ['new-arrivals', 'New Arrivals'],
+                ['about', 'About'],
+              ] as const
+            ).map(([sectionId, label]) => (
+              <a
+                key={sectionId}
+                href={`#${sectionId}`}
+                onClick={(e) => {
                   e.preventDefault();
                   backToCatalog();
-                }
-              }}
-            >
-              Collections
-            </a>
-            <a href="#new-arrivals">New Arrivals</a>
-            <a href="#about">About</a>
+                  window.requestAnimationFrame(() => {
+                    document
+                      .getElementById(sectionId)
+                      ?.scrollIntoView({ behavior: 'smooth' });
+                  });
+                }}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
           <div className="header-actions">
             {currentUser ? (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, CreditCard, Lock, ShieldCheck } from 'lucide-react';
 import { computeCartTotals } from '../services/cartStorage';
+import { formatINR } from '../utils/currency';
 import type { CartItem } from '../types/product';
 
 export interface OrderConfirmationItem {
@@ -47,7 +48,12 @@ function formatExpiry(raw: string): string {
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
 
-export function StripePaymentForm({
+export function StripePaymentForm(props: StripePaymentFormProps) {
+  const publishableKey = (import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined)?.trim() ?? '';
+  return <StripePaymentFormInner {...props} useRealStripe={publishableKey.startsWith('pk_')} />;
+}
+
+function StripePaymentFormInner({
   items,
   promoCode,
   initialEmail = '',
@@ -57,7 +63,8 @@ export function StripePaymentForm({
   onPaymentSuccess,
   onBackToShop,
   onBackToReview,
-}: StripePaymentFormProps) {
+  useRealStripe,
+}: StripePaymentFormProps & { useRealStripe: boolean }) {
   const [customerEmail, setCustomerEmail] = useState(initialEmail);
   const [shippingAddress, setShippingAddress] = useState(initialShippingAddress);
   const [cardholderName, setCardholderName] = useState('');
@@ -99,31 +106,69 @@ export function StripePaymentForm({
       setError('Please enter your complete shipping address.');
       return;
     }
-    if (!cardholderName.trim()) {
-      setError('Please enter the cardholder name.');
-      return;
-    }
-    if (rawCardDigits.length < 15) {
-      setError('Please enter a valid 16-digit card number (e.g. 4242 4242 4242 4242).');
-      return;
-    }
-    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
-      setError('Please enter a valid expiration date (MM/YY).');
-      return;
-    }
-    if (cvc.replace(/\D/g, '').length < 3) {
-      setError('Please enter a valid 3 or 4 digit CVC.');
-      return;
+    if (!useRealStripe) {
+      if (!cardholderName.trim()) {
+        setError('Please enter the cardholder name.');
+        return;
+      }
+      if (rawCardDigits.length < 15) {
+        setError('Please enter a valid 16-digit card number (e.g. 4242 4242 4242 4242).');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+        setError('Please enter a valid expiration date (MM/YY).');
+        return;
+      }
+      if (cvc.replace(/\D/g, '').length < 3) {
+        setError('Please enter a valid 3 or 4 digit CVC.');
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
+      if (useRealStripe) {
+        const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173';
+        const sessionRes = await fetch('/api/payments/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerEmail: customerEmail.trim(),
+            shippingAddress: shippingAddress.trim(),
+            shippingMethod,
+            subtotal,
+            shippingCost,
+            discountAmount,
+            totalAmount: grandTotal,
+            successUrl: `${origin}/`,
+            cancelUrl: `${origin}/#/checkout`,
+            items: items.map((item) => ({
+              productName: item.name,
+              variantInfo: `${item.color} / ${item.size}`,
+              unitPrice: item.price,
+              quantity: item.quantity,
+            })),
+          }),
+        });
+        if (!sessionRes.ok) {
+          const body = (await sessionRes.json().catch(() => null)) as { message?: string } | null;
+          throw new Error(body?.message ?? 'Unable to create Stripe Checkout session.');
+        }
+        const sessionData = (await sessionRes.json()) as {
+          sessionId: string;
+          url: string;
+          orderNumber: string;
+        };
+        window.location.assign(sessionData.url);
+        return;
+      }
+
       const intentRes = await fetch('/api/payments/create-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amountCents: Math.round(grandTotal * 100),
-          currency: 'usd',
+          currency: 'inr',
         }),
       });
 
@@ -239,66 +284,75 @@ export function StripePaymentForm({
               </span>
             </div>
 
-            <label className="checkout-field">
-              <span>Cardholder name</span>
-              <input
-                type="text"
-                required
-                placeholder="Alex Morgan"
-                value={cardholderName}
-                onChange={(e) => setCardholderName(e.target.value)}
-              />
-            </label>
+            {useRealStripe ? (
+              <p className="status-meta" data-testid="stripe-hosted-notice">
+                You will be redirected to Stripe&apos;s native secure checkout page to enter your
+                card details and complete your payment of {formatINR(grandTotal)} in INR.
+              </p>
+            ) : (
+              <>
+                <label className="checkout-field">
+                  <span>Cardholder name</span>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Alex Morgan"
+                    value={cardholderName}
+                    onChange={(e) => setCardholderName(e.target.value)}
+                  />
+                </label>
 
-            <label className="checkout-field">
-              <span className="checkout-field-label-row">
-                <span>Card number</span>
-                {isVisaTestCard && (
-                  <span className="stripe-card-brand" data-testid="stripe-card-brand">
-                    <CheckCircle2 size={13} />
-                    Visa Test Card
+                <label className="checkout-field">
+                  <span className="checkout-field-label-row">
+                    <span>Card number</span>
+                    {isVisaTestCard && (
+                      <span className="stripe-card-brand" data-testid="stripe-card-brand">
+                        <CheckCircle2 size={13} />
+                        Visa Test Card
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="cc-number"
-                required
-                placeholder="4242 4242 4242 4242"
-                value={cardNumber}
-                onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-              />
-            </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="cc-number"
+                    required
+                    placeholder="4242 4242 4242 4242"
+                    value={cardNumber}
+                    onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
+                  />
+                </label>
 
-            <div className="checkout-row">
-              <label className="checkout-field">
-                <span>Expiration (MM/YY)</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="cc-exp"
-                  required
-                  placeholder="12/28"
-                  value={expiry}
-                  onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                />
-              </label>
+                <div className="checkout-row">
+                  <label className="checkout-field">
+                    <span>Expiration (MM/YY)</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="cc-exp"
+                      required
+                      placeholder="12/28"
+                      value={expiry}
+                      onChange={(e) => setExpiry(formatExpiry(e.target.value))}
+                    />
+                  </label>
 
-              <label className="checkout-field">
-                <span>CVC</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="cc-csc"
-                  required
-                  placeholder="424"
-                  maxLength={4}
-                  value={cvc}
-                  onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                />
-              </label>
-            </div>
+                  <label className="checkout-field">
+                    <span>CVC</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="cc-csc"
+                      required
+                      placeholder="424"
+                      maxLength={4}
+                      value={cvc}
+                      onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    />
+                  </label>
+                </div>
+              </>
+            )}
           </div>
 
           {error && (
@@ -313,7 +367,11 @@ export function StripePaymentForm({
             disabled={submitting}
           >
             <Lock size={16} />
-            {submitting ? 'Processing Payment...' : `Pay $${grandTotal.toFixed(2)}`}
+            {submitting
+              ? 'Redirecting to Stripe...'
+              : useRealStripe
+                ? `Proceed to Stripe (${formatINR(grandTotal)})`
+                : `Pay ${formatINR(grandTotal)}`}
           </button>
         </form>
 
@@ -329,7 +387,7 @@ export function StripePaymentForm({
                   </p>
                 </div>
                 <span className="checkout-summary-price">
-                  ${(item.price * item.quantity).toFixed(2)}
+                  {formatINR(item.price * item.quantity)}
                 </span>
               </li>
             ))}
@@ -338,21 +396,21 @@ export function StripePaymentForm({
           <div className="cart-summary">
             <div className="cart-summary-row">
               <span>Subtotal</span>
-              <span>${subtotal.toFixed(2)}</span>
+              <span>{formatINR(subtotal)}</span>
             </div>
             {discountAmount > 0 && (
               <div className="cart-summary-row is-discount">
                 <span>Discount ({appliedPromo?.code})</span>
-                <span>-${discountAmount.toFixed(2)}</span>
+                <span>-{formatINR(discountAmount)}</span>
               </div>
             )}
             <div className="cart-summary-row">
               <span>Shipping</span>
-              <span>{shippingCost === 0 ? 'Free' : `$${shippingCost.toFixed(2)}`}</span>
+              <span>{shippingCost === 0 ? 'Free' : formatINR(shippingCost)}</span>
             </div>
             <div className="cart-summary-row is-total">
               <span>Total</span>
-              <span data-testid="checkout-total">${grandTotal.toFixed(2)}</span>
+              <span data-testid="checkout-total">{formatINR(grandTotal)}</span>
             </div>
           </div>
         </aside>

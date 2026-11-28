@@ -9,7 +9,6 @@ import com.testadm.app.entity.OrderItem;
 import com.testadm.app.entity.Product;
 import com.testadm.app.entity.ProductVariant;
 import com.testadm.app.entity.User;
-import com.testadm.app.seed.DataSeeder;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -23,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
             "spring.datasource.driver-class-name=org.h2.Driver",
             "spring.datasource.username=sa",
             "spring.datasource.password=",
-            "spring.jpa.hibernate.ddl-auto=create-drop"
+            "spring.jpa.hibernate.ddl-auto=validate",
+            "spring.flyway.enabled=true"
         })
 class SchemaAndSeedTest {
 
@@ -34,11 +34,10 @@ class SchemaAndSeedTest {
     @Autowired private UserRepository userRepository;
     @Autowired private CartRepository cartRepository;
     @Autowired private OrderRepository orderRepository;
-    @Autowired private DataSeeder dataSeeder;
 
     @Test
     @Transactional
-    void seederPopulates18ProductsWithVariantsCategoriesAndPicsumImages() {
+    void flywaySeeds18ProductsWithCategoryImagesAndAdminUser() {
         List<Product> products = productRepository.findAll();
         assertThat(products).hasSize(18);
         assertThat(categoryRepository.count()).isGreaterThanOrEqualTo(6);
@@ -48,16 +47,13 @@ class SchemaAndSeedTest {
         for (Product product : products) {
             assertThat(product.getCategory()).isNotNull();
             assertThat(product.getImages()).isNotEmpty();
-            assertThat(product.getImages().get(0)).startsWith("https://picsum.photos/");
+            assertThat(product.getImages().get(0)).startsWith("https://");
+            assertThat(product.getImages().get(0)).doesNotContain("picsum.photos");
             assertThat(product.getVariants()).isNotEmpty();
         }
-    }
 
-    @Test
-    void seederIsIdempotentWhenRunAgain() {
-        long before = productRepository.count();
-        dataSeeder.run();
-        assertThat(productRepository.count()).isEqualTo(before);
+        User admin = userRepository.findByEmailIgnoreCase("admin@atelier.test").orElseThrow();
+        assertThat(admin.getRole()).isEqualTo("ADMIN");
     }
 
     @Test

@@ -193,7 +193,7 @@ export function ProductDetailPage({
 
           <div className="pdp-price-rating">
             <span className="pdp-price" data-testid="pdp-price">
-              ${displayPrice.toFixed(2)}
+              ₹{displayPrice.toFixed(2)}
             </span>
             {sortedReviews.length > 0 && (
               <a href="#reviews-section" className="pdp-rating-pill">

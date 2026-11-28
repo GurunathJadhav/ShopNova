@@ -564,7 +564,7 @@ export function AdminProductsPage({
                       <td>
                         <span className="badge">{product.category}</span>
                       </td>
-                      <td className="admin-price-cell">${product.basePrice.toFixed(2)}</td>
+                      <td className="admin-price-cell">₹{product.basePrice.toFixed(2)}</td>
                       <td>
                         <div className="admin-inventory-cell">
                           <span className={getStockBadgeClass(totalStock)}>

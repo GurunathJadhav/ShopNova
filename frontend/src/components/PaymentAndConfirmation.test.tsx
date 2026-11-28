@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrderConfirmationPage } from './OrderConfirmationPage';
 import { StripePaymentForm, type OrderConfirmationData } from './StripePaymentForm';
 import type { CartItem } from '../types/product';
@@ -19,7 +19,12 @@ const SAMPLE_CART: CartItem[] = [
   },
 ];
 
+beforeEach(() => {
+  vi.stubEnv('VITE_STRIPE_PUBLISHABLE_KEY', '');
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -110,7 +115,7 @@ describe('Stripe Payment & Order Confirmation (T-9zyj-payment)', () => {
       target: { value: '424' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Pay \$290\.00/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Pay ₹290\.00/i }));
 
     await waitFor(() => {
       expect(onPaymentSuccess).toHaveBeenCalledWith(mockOrder);
@@ -151,6 +156,6 @@ describe('Stripe Payment & Order Confirmation (T-9zyj-payment)', () => {
       '123 Mercer St, New York, NY 10012'
     );
     expect(screen.getByTestId('confirmation-items')).toHaveTextContent('Tailored Merino Overcoat');
-    expect(screen.getByTestId('confirmation-total')).toHaveTextContent('$290.00');
+    expect(screen.getByTestId('confirmation-total')).toHaveTextContent('₹290.00');
   });
 });

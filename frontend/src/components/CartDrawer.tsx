@@ -172,7 +172,7 @@ export function CartDrawer({
                         </button>
                       </div>
                       <span className="cart-item-subtotal" data-testid={`cart-line-total-${item.variantId}`}>
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ₹{(item.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -234,17 +234,17 @@ export function CartDrawer({
             <div className="cart-summary">
               <div className="cart-summary-row">
                 <span>Subtotal</span>
-                <span data-testid="cart-subtotal">${subtotal.toFixed(2)}</span>
+                <span data-testid="cart-subtotal">₹{subtotal.toFixed(2)}</span>
               </div>
               {discountAmount > 0 && (
                 <div className="cart-summary-row is-discount">
                   <span>Discount ({appliedPromo?.code})</span>
-                  <span data-testid="cart-discount">-${discountAmount.toFixed(2)}</span>
+                  <span data-testid="cart-discount">-₹{discountAmount.toFixed(2)}</span>
                 </div>
               )}
               <div className="cart-summary-row is-total">
                 <span>Estimated Total</span>
-                <span data-testid="cart-total">${total.toFixed(2)}</span>
+                <span data-testid="cart-total">₹{total.toFixed(2)}</span>
               </div>
             </div>
 
