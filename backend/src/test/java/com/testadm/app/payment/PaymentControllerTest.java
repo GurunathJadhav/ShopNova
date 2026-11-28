@@ -34,12 +34,49 @@ class PaymentControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private jakarta.servlet.http.Cookie signupCookie(String email) throws Exception {
+        MvcResult result =
+                mockMvc.perform(
+                                post("/api/auth/signup")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content(
+                                                "{\"name\":\"Test Shopper\",\"email\":\""
+                                                        + email
+                                                        + "\",\"password\":\"secret123\"}"))
+                        .andExpect(status().isCreated())
+                        .andReturn();
+        return result.getResponse().getCookies()[0];
+    }
+
     @Test
-    void createPaymentIntentReturnsStripeTestIntent() throws Exception {
+    void paymentsRequireAuthentication() throws Exception {
         mockMvc.perform(
                         post("/api/payments/create-intent")
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"amountCents\":19500,\"currency\":\"usd\"}"))
+                                .content("{\"amountCents\":19500,\"currency\":\"inr\"}"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(
+                        post("/api/payments/create-checkout-session")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(
+                        post("/api/payments/confirm")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createPaymentIntentReturnsStripeTestIntent() throws Exception {
+        jakarta.servlet.http.Cookie cookie = signupCookie("intent-user@example.com");
+        mockMvc.perform(
+                        post("/api/payments/create-intent")
+                                .cookie(cookie)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"amountCents\":19500,\"currency\":\"inr\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentIntentId").value(startsWith("pi_test_")))
                 .andExpect(jsonPath("$.clientSecret").value(startsWith("pi_test_")))
@@ -71,9 +108,11 @@ class PaymentControllerTest {
                 }
                 """;
 
+        jakarta.servlet.http.Cookie cookie = signupCookie("confirm-user@example.com");
         MvcResult result =
                 mockMvc.perform(
                                 post("/api/payments/confirm")
+                                        .cookie(cookie)
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(payload))
                         .andExpect(status().isCreated())
@@ -119,9 +158,11 @@ class PaymentControllerTest {
                 }
                 """;
 
+        jakarta.servlet.http.Cookie cookie = signupCookie("checkout-inr@example.com");
         MvcResult created =
                 mockMvc.perform(
                                 post("/api/payments/create-checkout-session")
+                                        .cookie(cookie)
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content(payload))
                         .andExpect(status().isOk())
@@ -135,6 +176,7 @@ class PaymentControllerTest {
 
         mockMvc.perform(
                         get("/api/payments/verify-session")
+                                .cookie(cookie)
                                 .param("sessionId", sessionId)
                                 .param("orderNumber", orderNumber))
                 .andExpect(status().isOk())
@@ -166,8 +208,10 @@ class PaymentControllerTest {
                 }
                 """;
 
+        jakarta.servlet.http.Cookie cookie = signupCookie("declined-user@example.com");
         mockMvc.perform(
                         post("/api/payments/confirm")
+                                .cookie(cookie)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(payload))
                 .andExpect(status().isPaymentRequired());

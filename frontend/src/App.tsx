@@ -94,6 +94,7 @@ function AppContent() {
   const [cartSyncing, setCartSyncing] = useState<boolean>(false);
   const [cartSyncError, setCartSyncError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [postAuthRedirectCheckout, setPostAuthRedirectCheckout] = useState<boolean>(false);
   const [authRoute, setAuthRoute] = useState<'login' | 'signup' | 'profile' | null>(
     getAuthRouteFromHash
   );
@@ -306,6 +307,12 @@ function AppContent() {
   };
 
   const openCheckout = () => {
+    setCartOpen(false);
+    if (!currentUser) {
+      setPostAuthRedirectCheckout(true);
+      navigateAuth('login');
+      return;
+    }
     window.location.hash = '#/checkout';
     setIsCheckout(true);
     setSelectedSlug(null);
@@ -420,6 +427,18 @@ function AppContent() {
 
   const handleAuthSuccess = (user: AuthUser) => {
     setCurrentUser(user);
+    if (postAuthRedirectCheckout) {
+      setPostAuthRedirectCheckout(false);
+      window.location.hash = '#/checkout';
+      setAuthRoute(null);
+      setSelectedSlug(null);
+      setConfirmationOrderNumber(null);
+      setIsOrdersRoute(false);
+      setIsAdminOrdersRoute(false);
+      setIsAdminProductsRoute(false);
+      setIsCheckout(true);
+      return;
+    }
     backToCatalog();
   };
 
@@ -655,12 +674,45 @@ function AppContent() {
             onContinueShopping={backToCatalog}
           />
         ) : isCheckout ? (
-          <MultiStepCheckout
-            items={cart}
-            promoCode={promoCode}
-            onPaymentSuccess={handlePaymentSuccess}
-            onBackToShop={backToCatalog}
-          />
+          currentUser ? (
+            <MultiStepCheckout
+              items={cart}
+              promoCode={promoCode}
+              onPaymentSuccess={handlePaymentSuccess}
+              onBackToShop={backToCatalog}
+            />
+          ) : (
+            <div className="container checkout-page">
+              <div className="catalog-empty" data-testid="checkout-auth-required">
+                <p className="catalog-empty-title">Sign in required to place an order</p>
+                <p className="catalog-empty-hint">
+                  Please sign in or create an account so your order is saved to your Order History.
+                </p>
+                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      setPostAuthRedirectCheckout(true);
+                      navigateAuth('login');
+                    }}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      setPostAuthRedirectCheckout(true);
+                      navigateAuth('signup');
+                    }}
+                  >
+                    Create Account
+                  </button>
+                </div>
+              </div>
+            </div>
+          )
         ) : selectedSlug ? (
           <ProductDetailPage
             product={activeProduct}

@@ -60,6 +60,7 @@ public class SecurityConfig {
                                         .hasRole("ADMIN")
                                         .requestMatchers(
                                                 "/api/orders/my",
+                                                "/api/payments/**",
                                                 "/api/auth/me",
                                                 "/api/auth/profile")
                                         .authenticated()
@@ -69,7 +70,6 @@ public class SecurityConfig {
                                                 "/api/auth/logout",
                                                 "/api/health",
                                                 "/api/products/**",
-                                                "/api/payments/**",
                                                 "/api/orders/**",
                                                 "/api/cart/**")
                                         .permitAll()
