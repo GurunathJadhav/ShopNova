@@ -18,7 +18,7 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261128T181342Z-T-s34e-seo-ticket-done-E-s34e-done
+built_from: 20261128T181800Z-regression-passed-V-reg1
 
 ## Ticket Board
 - in-progress: none
@@ -28,6 +28,7 @@ built_from: 20261128T181342Z-T-s34e-seo-ticket-done-E-s34e-done
 - counts: backlog: 0, done: 17, cancelled: 0
 
 ## Recent Events (last 5)
+- 20261128T181800Z regression-passed E-reg1-passed — Full regression suite passed (77/77 tests: 18 backend, 59 frontend, Vite build clean)
 - 20261128T181342Z ticket-done E-s34e-done — Closed T-s34e-seo cleanly (actual: 6m, tokens: ~12k)
 - 20261128T181341Z diff-checked E-s34e-diff — Diff check -> pass (changed: 5, off-manifest: 0)
 - 20261128T181340Z step-verified E-s34e-verified — Verify AC-all -> pass (V-s34e-ac-all)
@@ -41,4 +42,4 @@ built_from: 20261128T181342Z-T-s34e-seo-ticket-done-E-s34e-done
 - none
 
 ## Next Action
-All 17 tickets are complete. Run /af-gate or review the dashboard.
+All 17 tickets are complete and full regression passed (77/77). Run /af-release-check or /af-gate to advance to release.
