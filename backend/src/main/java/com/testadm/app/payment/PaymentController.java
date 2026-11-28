@@ -377,8 +377,7 @@ public class PaymentController {
         }
         List<OrderConfirmationDto> orders =
                 orderRepository
-                        .findByUser_IdOrCustomerEmailIgnoreCaseOrderByCreatedAtDesc(
-                                currentUser.getId(), currentUser.getEmail())
+                        .findByUser_IdOrderByCreatedAtDesc(currentUser.getId())
                         .stream()
                         .map(order -> toDto(order, null))
                         .toList();
