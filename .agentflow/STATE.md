@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261128T172909Z-T-rjh2-e2e-verify-ticket-done-E-h6cz-done
+built_from: 20261128T175902Z-T-tjc2-admin-products-ticket-done-E-tjc2-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-s34e-seo, T-tjc2-admin-products, T-wbd8-a11y
-- counts: backlog: 3, done: 14, cancelled: 0
+- next-ready: T-s34e-seo, T-wbd8-a11y
+- counts: backlog: 2, done: 15, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261128T172909Z ticket-done E-h6cz-done — Closed T-rjh2-e2e-verify cleanly (actual: 12m, tokens: ~12k)
-- 20261128T172908Z step-verified E-s25a-step-verified — Verify AC-all -> pass (V-pw3d-ac-all)
-- 20261128T172908Z diff-checked E-a3dv-diff-checked — Diff check -> pass (changed: 10, off-manifest: 0)
-- 20261128T171944Z ticket-started E-5ne1-ticket-started — Started T-rjh2-e2e-verify at baseline 7a57ff495eac2f5403689e0b31429ceb1f631f7e
-- 20261128T171942Z manifest-approved E-bcdr-manifest-approved — Manifest M-bagr-rjh2-plan for T-rjh2-e2e-verify (approved)
+- 20261128T175902Z ticket-done E-tjc2-done — Closed T-tjc2-admin-products cleanly (actual: 20m, tokens: ~18k)
+- 20261128T175901Z diff-checked E-tjc2-diff — Diff check -> pass (changed: 8, off-manifest: 0)
+- 20261128T175900Z step-verified E-tjc2-verified — Verify AC-all -> pass (V-tjc2-ac-all)
+- 20261128T173501Z ticket-started E-tjc2-start — Started T-tjc2-admin-products at baseline 08e4a915fcd154513d0974735b8c895bedac03ed
+- 20261128T173500Z manifest-approved E-tjc2-manifest — Manifest M-tjc2-admin-products for T-tjc2-admin-products (approved via SA1)
 
 ## Open Blockers
 - none
@@ -41,4 +41,4 @@ built_from: 20261128T172909Z-T-rjh2-e2e-verify-ticket-done-E-h6cz-done
 - none
 
 ## Next Action
-/af-next or next ticket in BUILD-BRIEF.md
+Start T-wbd8-a11y from BUILD-BRIEF.md.

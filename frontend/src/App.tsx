@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Moon, ShoppingBag, Sun, User as UserIcon } from 'lucide-react';
 import { AdminOrdersPage } from './components/AdminOrdersPage';
+import { AdminProductsPage } from './components/AdminProductsPage';
 import { AuthFormPage, ProfilePage } from './components/AuthPages';
 import { CartDrawer } from './components/CartDrawer';
 import { MultiStepCheckout } from './components/MultiStepCheckout';
@@ -61,6 +62,11 @@ function getAdminOrdersFromHash(): boolean {
   return window.location.hash === '#/admin/orders';
 }
 
+function getAdminProductsFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hash === '#/admin/products';
+}
+
 function AppContent() {
   const { theme, toggleTheme } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -92,6 +98,9 @@ function AppContent() {
   );
   const [isOrdersRoute, setIsOrdersRoute] = useState<boolean>(getOrdersFromHash);
   const [isAdminOrdersRoute, setIsAdminOrdersRoute] = useState<boolean>(getAdminOrdersFromHash);
+  const [isAdminProductsRoute, setIsAdminProductsRoute] = useState<boolean>(
+    getAdminProductsFromHash
+  );
 
   useEffect(() => {
     saveGuestCart(cart);
@@ -152,6 +161,7 @@ function AppContent() {
       setAuthRoute(getAuthRouteFromHash());
       setIsOrdersRoute(getOrdersFromHash());
       setIsAdminOrdersRoute(getAdminOrdersFromHash());
+      setIsAdminProductsRoute(getAdminProductsFromHash());
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -295,6 +305,7 @@ function AppContent() {
     setAuthRoute(null);
     setIsOrdersRoute(false);
     setIsAdminOrdersRoute(false);
+    setIsAdminProductsRoute(false);
   };
 
   const navigateAuth = (route: 'login' | 'signup' | 'profile') => {
@@ -304,6 +315,7 @@ function AppContent() {
     setConfirmationOrderNumber(null);
     setIsOrdersRoute(false);
     setIsAdminOrdersRoute(false);
+    setIsAdminProductsRoute(false);
     setAuthRoute(route);
   };
 
@@ -314,6 +326,7 @@ function AppContent() {
     setConfirmationOrderNumber(null);
     setAuthRoute(null);
     setIsAdminOrdersRoute(false);
+    setIsAdminProductsRoute(false);
     setIsOrdersRoute(true);
   };
 
@@ -324,7 +337,19 @@ function AppContent() {
     setConfirmationOrderNumber(null);
     setAuthRoute(null);
     setIsOrdersRoute(false);
+    setIsAdminProductsRoute(false);
     setIsAdminOrdersRoute(true);
+  };
+
+  const navigateAdminProducts = () => {
+    window.location.hash = '#/admin/products';
+    setSelectedSlug(null);
+    setIsCheckout(false);
+    setConfirmationOrderNumber(null);
+    setAuthRoute(null);
+    setIsOrdersRoute(false);
+    setIsAdminOrdersRoute(false);
+    setIsAdminProductsRoute(true);
   };
 
   const handleAuthSuccess = (user: AuthUser) => {
@@ -430,13 +455,22 @@ function AppContent() {
             {currentUser ? (
               <div className="header-auth-links">
                 {currentUser.role?.toUpperCase() === 'ADMIN' && (
-                  <button
-                    type="button"
-                    className="btn-link"
-                    onClick={navigateAdminOrders}
-                  >
-                    Admin Orders
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="btn-link"
+                      onClick={navigateAdminProducts}
+                    >
+                      Admin Products
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-link"
+                      onClick={navigateAdminOrders}
+                    >
+                      Admin Orders
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -510,6 +544,13 @@ function AppContent() {
             onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
             onViewOrders={navigateOrders}
             onBackToShop={backToCatalog}
+          />
+        ) : isAdminProductsRoute ? (
+          <AdminProductsPage
+            user={currentUser}
+            onNavigateAuth={(nextMode) => navigateAuth(nextMode)}
+            onBackToShop={backToCatalog}
+            onProductsChanged={() => void fetchProducts()}
           />
         ) : isAdminOrdersRoute ? (
           <AdminOrdersPage

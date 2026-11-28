@@ -6,8 +6,8 @@ CONTEXT HYGIENE (do NOT pollute context):
 - Do NOT read historical questions/, events/, or unrelated docs.
 
 TARGET TICKETS FOR THIS CLEAN SESSION (max 2 before context rotation):
-  - T-tjc2-admin-products: Admin dashboard: product CRUD and inventory management (.agentflow/tickets/T-tjc2-admin-products.md)
   - T-wbd8-a11y: Accessibility audit and fixes: keyboard nav, ARIA, contrast (.agentflow/tickets/T-wbd8-a11y.md)
+  - T-s34e-seo: SEO meta tags and semantic HTML across all pages (.agentflow/tickets/T-s34e-seo.md)
 
 REPEAT THIS LOOP FOR EACH TICKET ABOVE:
 1. /af-edit-plan + /af-start-ticket -> create/verify manifest (SA1 applies in rapid/balanced for src/+tests), snapshot git baseline, create branch ticket/<id> if using branches.

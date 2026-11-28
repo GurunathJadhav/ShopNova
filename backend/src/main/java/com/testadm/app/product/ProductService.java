@@ -56,7 +56,7 @@ public class ProductService {
         return productRepository.count();
     }
 
-    private ProductDto toDto(Product product) {
+    public ProductDto toDto(Product product) {
         List<String> images = List.copyOf(product.getImages());
         List<ProductVariantDto> variants =
                 product.getVariants().stream().map(this::toVariantDto).toList();
