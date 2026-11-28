@@ -6,8 +6,8 @@ CONTEXT HYGIENE (do NOT pollute context):
 - Do NOT read historical questions/, events/, or unrelated docs.
 
 TARGET TICKETS FOR THIS CLEAN SESSION (max 2 before context rotation):
-  - T-rjh2-e2e-verify: End-to-end verification: full build, test suite, live smoke check (.agentflow/tickets/T-rjh2-e2e-verify.md)
   - T-tjc2-admin-products: Admin dashboard: product CRUD and inventory management (.agentflow/tickets/T-tjc2-admin-products.md)
+  - T-wbd8-a11y: Accessibility audit and fixes: keyboard nav, ARIA, contrast (.agentflow/tickets/T-wbd8-a11y.md)
 
 REPEAT THIS LOOP FOR EACH TICKET ABOVE:
 1. /af-edit-plan + /af-start-ticket -> create/verify manifest (SA1 applies in rapid/balanced for src/+tests), snapshot git baseline, create branch ticket/<id> if using branches.

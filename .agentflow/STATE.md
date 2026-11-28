@@ -18,21 +18,21 @@ active_manifest: none
 unverified_step: none
 guidance: expert
 strictness: balanced
-built_from: 20261128T171852Z-T-8tth-states-polish-ticket-done-E-xk9x-done
+built_from: 20261128T172909Z-T-rjh2-e2e-verify-ticket-done-E-h6cz-done
 
 ## Ticket Board
 - in-progress: none
 - in-review: none
 - blocked: none
-- next-ready: T-rjh2-e2e-verify, T-s34e-seo, T-tjc2-admin-products, T-wbd8-a11y
-- counts: backlog: 4, done: 13, cancelled: 0
+- next-ready: T-s34e-seo, T-tjc2-admin-products, T-wbd8-a11y
+- counts: backlog: 3, done: 14, cancelled: 0
 
 ## Recent Events (last 5)
-- 20261128T171852Z ticket-done E-xk9x-done — Closed T-8tth-states-polish cleanly (actual: 8m, tokens: ~14k)
-- 20261128T171851Z diff-checked E-yw6j-diff-checked — Diff check -> pass (changed: 15, off-manifest: 0)
-- 20261128T171850Z step-verified E-vwxe-step-verified — Verify AC-all -> pass (V-nfvf-ac-all)
-- 20261128T171304Z ticket-started E-2m90-ticket-started — Started T-8tth-states-polish at baseline f77d644de51ff9661f1c26afd62edf4ce96ba42a
-- 20261128T171301Z manifest-approved E-0vqz-manifest-approved — Manifest M-bbek-8tth-plan for T-8tth-states-polish (approved)
+- 20261128T172909Z ticket-done E-h6cz-done — Closed T-rjh2-e2e-verify cleanly (actual: 12m, tokens: ~12k)
+- 20261128T172908Z step-verified E-s25a-step-verified — Verify AC-all -> pass (V-pw3d-ac-all)
+- 20261128T172908Z diff-checked E-a3dv-diff-checked — Diff check -> pass (changed: 10, off-manifest: 0)
+- 20261128T171944Z ticket-started E-5ne1-ticket-started — Started T-rjh2-e2e-verify at baseline 7a57ff495eac2f5403689e0b31429ceb1f631f7e
+- 20261128T171942Z manifest-approved E-bcdr-manifest-approved — Manifest M-bagr-rjh2-plan for T-rjh2-e2e-verify (approved)
 
 ## Open Blockers
 - none
