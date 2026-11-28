@@ -325,21 +325,22 @@ export function StorefrontHomepage({
         ) : (
           <div className="grid-3">
             {filteredProducts.map((product) => (
-              <button
-                key={product.id}
-                type="button"
-                className="product-card"
-                onClick={() => onSelectProduct(product.slug)}
-              >
-                <div className="product-card-img">
-                  <img src={product.images[0]} alt={product.name} />
-                </div>
-                <div className="product-card-body">
-                  <span className="eyebrow">{product.category}</span>
-                  <h3>{product.name}</h3>
-                  <span className="product-card-price">${product.basePrice.toFixed(2)}</span>
-                </div>
-              </button>
+              <article key={product.id} style={{ display: 'contents' }}>
+                <button
+                  type="button"
+                  className="product-card"
+                  onClick={() => onSelectProduct(product.slug)}
+                >
+                  <div className="product-card-img">
+                    <img src={product.images[0]} alt={product.name} />
+                  </div>
+                  <div className="product-card-body">
+                    <span className="eyebrow">{product.category}</span>
+                    <h3>{product.name}</h3>
+                    <span className="product-card-price">${product.basePrice.toFixed(2)}</span>
+                  </div>
+                </button>
+              </article>
             ))}
           </div>
         )}

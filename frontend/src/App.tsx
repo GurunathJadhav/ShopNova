@@ -24,6 +24,7 @@ import {
   validatePromoCode,
 } from './services/cartStorage';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
+import { getRouteSeo, updatePageSeo } from './utils/seo';
 import type { AuthUser } from './types/auth';
 import type { CartItem, Product } from './types/product';
 
@@ -109,6 +110,30 @@ function AppContent() {
   useEffect(() => {
     saveGuestPromo(promoCode);
   }, [promoCode]);
+
+  useEffect(() => {
+    updatePageSeo(
+      getRouteSeo({
+        authRoute,
+        isAdminProductsRoute,
+        isAdminOrdersRoute,
+        isOrdersRoute,
+        confirmationOrderNumber,
+        isCheckout,
+        selectedSlug,
+        activeProduct,
+      })
+    );
+  }, [
+    authRoute,
+    isAdminProductsRoute,
+    isAdminOrdersRoute,
+    isOrdersRoute,
+    confirmationOrderNumber,
+    isCheckout,
+    selectedSlug,
+    activeProduct,
+  ]);
 
   useEffect(() => {
     if (!isAuthenticated()) return;
