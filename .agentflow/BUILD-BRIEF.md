@@ -5,7 +5,7 @@
 - **Project:** TEST-ADM-APP — Full-stack modern E-Commerce web application with storefront, checkout, auth, and admin dashboard (GitHub: @Gurunath Jadhav)
 - **Mode (strictness):** `balanced` · **Phase:** `implementation` · **Profile:** `web-app`
 - **Stack:** <to-be-determined-during-discovery> · **Conventions:** <to-be-determined-during-discovery>
-- **Progress:** 15/17 tickets done, 2 remaining
+- **Progress:** 16/17 tickets done, 1 remaining
 
 ## Approved Requirements (20)
 - `REQ-04d7-order-history-for-authenticated-users` [must/baselined] Order history for authenticated users
@@ -39,9 +39,8 @@
 ## Environment & Verification Commands
 - **ENV-c49z-runtime:** OS=Windows Node=v22.12.0 Python=Python 3.13.9 PkgMgr=unknown
 
-## Ordered Build Queue (2 remaining)
-1. `T-wbd8-a11y` [MVP-3 | S | backlog] — Accessibility audit and fixes: keyboard nav, ARIA, contrast (`.agentflow/tickets/T-wbd8-a11y.md`)
-2. `T-s34e-seo` [MVP-3 | S | backlog] — SEO meta tags and semantic HTML across all pages (`.agentflow/tickets/T-s34e-seo.md`)
+## Ordered Build Queue (1 remaining)
+1. `T-s34e-seo` [MVP-3 | S | backlog] — SEO meta tags and semantic HTML across all pages (`.agentflow/tickets/T-s34e-seo.md`)
 
 ## Fresh-Session Execution Rules (Anti-Context-Pollution)
 1. **Read ONLY:** `.agentflow/STATE.md`, `.agentflow/BUILD-BRIEF.md`, and the **1 active ticket file** + `.agentflow/skills/frontend-and-ui-craft/SKILL.md`. Never bulk-read old `questions/` or `events/`.

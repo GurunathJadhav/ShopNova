@@ -424,6 +424,9 @@ function AppContent() {
 
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <header className="site-header">
         <div className="container header-inner">
           <a
@@ -459,6 +462,7 @@ function AppContent() {
                     <button
                       type="button"
                       className="btn-link"
+                      aria-current={isAdminProductsRoute ? 'page' : undefined}
                       onClick={navigateAdminProducts}
                     >
                       Admin Products
@@ -466,6 +470,7 @@ function AppContent() {
                     <button
                       type="button"
                       className="btn-link"
+                      aria-current={isAdminOrdersRoute ? 'page' : undefined}
                       onClick={navigateAdminOrders}
                     >
                       Admin Orders
@@ -475,6 +480,7 @@ function AppContent() {
                 <button
                   type="button"
                   className="btn-link"
+                  aria-current={isOrdersRoute ? 'page' : undefined}
                   onClick={navigateOrders}
                 >
                   My Orders
@@ -528,7 +534,7 @@ function AppContent() {
         </div>
       </header>
 
-      <main className="main-content">
+      <main id="main-content" tabIndex={-1} className="main-content">
         {authRoute === 'login' || authRoute === 'signup' ? (
           <AuthFormPage
             mode={authRoute}
